@@ -14,6 +14,8 @@ FoodLens takes a photo of a dish, tells you which of 101 dishes it is, and estim
 | Josea Immanuel Dihardja | 2802543984 |
 | Rheinald Hubert Zhang | 2802445936 |
 
+Task split and schedule until the final app: [PLAN.md](PLAN.md).
+
 ## Repository
 
 ```
