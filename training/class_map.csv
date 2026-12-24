@@ -1073,3 +1073,90 @@ foodrec22,"Tea, fruit",herbal_tea
 foodrec22,Buckwheat pancake,crepe
 foodrec22,"Tea, rooibos",herbal_tea
 foodrec22,Light beer,beer
+fruits262,apple,apple
+fruits262,crab apple,apple
+fruits262,apricot,apricot
+fruits262,avocado,avocado
+fruits262,banana,banana
+fruits262,blueberry,blueberries
+fruits262,cherry,cherries
+fruits262,coconut,coconut
+fruits262,date,dates
+fruits262,dragonfruit,dragon_fruit
+fruits262,durian,durian
+fruits262,fig,fig
+fruits262,grape,grapes
+fruits262,guava,guava
+fruits262,strawberry guava,guava
+fruits262,jackfruit,jackfruit
+fruits262,cempedak,jackfruit
+fruits262,kiwi,kiwi
+fruits262,langsat,langsat
+fruits262,lemon,lemon
+fruits262,longan,longan
+fruits262,lychee,lychee
+fruits262,mandarine,mandarin
+fruits262,clementine,mandarin
+fruits262,mango,mango
+fruits262,mangosteen,mangosteen
+fruits262,cantaloupe,melon
+fruits262,galia melon,melon
+fruits262,muskmelon,melon
+fruits262,orange,orange
+fruits262,papaya,papaya
+fruits262,nectarine,peach
+fruits262,pear,pear
+fruits262,yali pear,pear
+fruits262,persimmon,persimmon
+fruits262,pineapple,pineapple
+fruits262,damson,plum
+fruits262,yellow plum,plum
+fruits262,pomegranate,pomegranate
+fruits262,pomelo,pomelo
+fruits262,grapefruit,pomelo
+fruits262,rambutan,rambutan
+fruits262,raspberry,raspberries
+fruits262,malay apple,rose_apple
+fruits262,otaheite apple,rose_apple
+fruits262,sapodilla,sapodilla
+fruits262,chico,sapodilla
+fruits262,salak,snake_fruit
+fruits262,guanabana,soursop
+fruits262,carambola,star_fruit
+fruits262,strawberry,strawberries
+fruits262,tomato,tomato
+fruits262,watermelon,watermelon
+fruits262,olive,olives
+fruits262,corn kernel,corn
+indian,aloo_gobi,aloo_gobi
+indian,biryani,biryani
+indian,butter_chicken,butter_chicken
+indian,chicken_tikka_masala,butter_chicken
+indian,chana_masala,chana_masala
+indian,chapati,chapati
+indian,misi_roti,chapati
+indian,chicken_tikka,tandoori_chicken
+indian,dal_makhani,dal
+indian,dal_tadka,dal
+indian,gulab_jamun,gulab_jamun
+indian,ledikeni,gulab_jamun
+indian,lyangcha,gulab_jamun
+indian,lassi,lassi
+indian,naan,naan
+indian,butter_naan,naan
+indian,palak_paneer,palak_paneer
+indian,daal_puri,poori
+indian,bhatura,poori
+indian,Baked Potato,baked_potato
+indian,Crispy Chicken,fried_chicken
+indian,chai,milk_tea
+indian,idli,idli
+indian,kaathi_rolls,wrap
+indian,masala_dosa,dosa
+indian,momos,dumplings
+indian,pakode,pakora
+vietnam30,Banh mi,banh_mi
+vietnam30,Goi cuon,fresh_spring_roll
+vietnam30,Pho,pho
+vietnam30,Bun bo Hue,bun_bo_hue
+vietnam30,Chao long,congee

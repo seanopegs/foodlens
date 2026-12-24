@@ -40,16 +40,15 @@ FOLDERS = {  # Kaggle dataset -> short source name; the folder name is the class
     "indonesian-traditional-snacks-image-dataset": "snacks", "indonesian-food-image": "indofood25",
     "dataset-food-classification": "indofood13", "indonesian-food": "indofood5", "soto-dataset-v2": "soto6",
     "jajanan-tradisional-jawa-tengah": "jajanan6", "padangfood": "padang9", "folder-makanan-indonesia": "indofood12",
+    "fruits262": "fruits262", "indian-food-images-dataset": "indian", "food-image-classification-dataset": "indian",
+    "vietnamese-foods": "vietnam30",
 }
 plain = lambda s: re.sub(r"[^\x00-\x7f]+", "?", s).strip()
 fraction = lambda key: int(hashlib.md5(key.encode()).hexdigest()[:8], 16) / 0xFFFFFFFF
 
 
-def find(slug: str) -> Path:
-    for p in [INPUT / slug, *INPUT.glob(f"datasets/*/{slug}"), *INPUT.glob(f"*/{slug}")]:
-        if p.exists():
-            return p
-    raise FileNotFoundError(slug)
+def find(slug: str) -> Path | None:
+    return next((p for p in [INPUT / slug, *INPUT.glob(f"datasets/*/{slug}"), *INPUT.glob(f"*/{slug}")] if p.exists()), None)
 
 
 def pack(raw, box=None):
@@ -120,14 +119,11 @@ def chunks(seq, n):
     return [seq[i::n] for i in range(n) if seq[i::n]]
 
 
-def main() -> None:
-    from datasets import load_dataset
-    from huggingface_hub import snapshot_download
-    import pyarrow.parquet as pq
-
+def main(hub: bool = True) -> None:
+    """Pack the photo folders attached to the notebook, and with hub=True also the other sources."""
     start = time.time()
     log = lambda *a: print(f"[{(time.time() - start) / 60:5.1f} min]", *a, flush=True)
-    print("free disk (GB):", {p: round(shutil.disk_usage(p).free / 1e9) for p in ("/tmp", "/kaggle/working")}, "cpus", os.cpu_count())
+    print("free disk (GB):", {str(p): round(shutil.disk_usage(p).free / 1e9) for p in (TMP.parent, OUT)}, "cpus", os.cpu_count())
     maps = collections.defaultdict(dict)
     here = Path(__file__).resolve().parent if "__file__" in globals() else Path(".")
     class_map = next(p for p in [here / "class_map.csv", *INPUT.rglob("class_map.csv"), Path("/tmp/repo/training/class_map.csv")] if p.exists())
@@ -138,17 +134,27 @@ def main() -> None:
 
     # 1. folders of web photos
     for slug, short in FOLDERS.items():
-        files = []
-        for d, _, names in os.walk(find(slug)):
+        files, root = [], find(slug)
+        if root is None:
+            continue
+        for d, _, names in os.walk(root):
             label = maps[short].get(plain(Path(d).name))
             if label:
                 files += [(os.path.join(d, n), label, short, Path(d).name, None, f"{short}/{Path(d).name}/{n}", None)
                           for n in names if Path(n).suffix.lower() in IMAGES]
         total = collections.Counter(f[1] for f in files)
         files = [f for f in files if fraction("keep" + f[5]) < 1500 / total[f[1]]]
-        jobs += [(f"{short}_{i}", "files", c) for i, c in enumerate(chunks(files, 2))]
-        log(short, len(files), "photos")
+        jobs += [(f"{short}_{slug[:4]}_{i}", "files", c) for i, c in enumerate(chunks(files, 2))]
+        log(slug, len(files), "photos,", len(total), "labels; classes without a match:", sorted(set(maps[short]) - {f[3] for f in files})[:12])
 
+    if hub:
+        jobs += boxes(maps, log) + hub_sets(maps, log)
+    finish(jobs, log)
+
+
+def boxes(maps, log) -> list:
+    """The two sources with a box per food."""
+    jobs = []
     # 2. UEC-Food256: photos with a box per dish
     root = next(find("uecfood256").rglob("category.txt")).parent
     files = []
@@ -178,7 +184,16 @@ def main() -> None:
                 files.append((str(root / part / "images" / photo[x["image_id"]]), label, "foodrec22", names[x["category_id"]], s, key, (bx, by, bx + bw, by + bh)))
         jobs += [(f"fr22_{part[7:10]}_{i}", "files", c) for i, c in enumerate(chunks(files, 6))]
         log("foodrec22", part, len(files), "crops; categories without a match:", sorted(set(maps["foodrec22"]) - set(names.values()))[:9])
+    return jobs
 
+
+def hub_sets(maps, log) -> list:
+    """Food-101, Malaysian dishes, ISIA Food-500 and WorldCuisines from Hugging Face."""
+    from datasets import load_dataset
+    from huggingface_hub import snapshot_download
+    import pyarrow.parquet as pq
+
+    jobs = []
     # 4. Food-101 with the split of E1 to E6
     ds = load_dataset("ethz/food101", cache_dir="/tmp/hf_cache")
     names = ds["train"].features["label"].names
@@ -247,7 +262,11 @@ def main() -> None:
         log("worldcuisines", len(files), "photos")
     except Exception as e:
         log("worldcuisines skipped:", repr(e)[:200])
+    return jobs
 
+
+def finish(jobs, log) -> None:
+    """Pack all photos in parallel, drop copies and write the index."""
     rows = []
     with Pool(os.cpu_count()) as pool:
         for i, r in enumerate(pool.imap_unordered(work, jobs)):
@@ -279,4 +298,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    main(hub="--folders-only" not in sys.argv)
