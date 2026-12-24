@@ -43,15 +43,19 @@ MODELS = {  # name -> (Hugging Face id, image size, patch size)
 }
 # photos of these sources are never trained on, they test how well the model works elsewhere
 TEST_ONLY = ("indofood25", "worldcuisines")
+# one extra answer besides the foods, so that the app can say that there is nothing to eat
+NOT_FOOD = {"label": "not_food", "name_en": "", "name_id": "", "kind": "none"}
+THINGS = ("a person", "an animal", "a room", "a building", "a street", "a car", "a landscape", "a plant", "a screen",
+          "an empty plate", "cutlery on a table", "an object", "a document with text")
 SEED = 42
 
 
 # --- food names ---------------------------------------------------------------------------
 
 def food_list() -> list[dict]:
-    """The foods to recognise. Extras such as cooking oil can only be added by hand in the app."""
+    """The foods to recognise, then "not food". Extras such as cooking oil can only be added by hand in the app."""
     rows = csv.DictReader(open(HERE.parent / "nutrition" / "labels.csv", encoding="utf-8"))
-    return [r for r in rows if r["kind"] != "extra"]
+    return [r for r in rows if r["kind"] != "extra"] + [NOT_FOOD]
 
 
 def names(text: str) -> list[str]:
@@ -60,6 +64,8 @@ def names(text: str) -> list[str]:
 
 
 def prompts(food: dict, language: str) -> list[str]:
+    if food["kind"] == "none":
+        return [f"a photo of {t}." for t in THINGS]
     drink = food["kind"] == "drink"
     en = ["a photo of {}.", "a photo of {}, a type of drink." if drink else "a photo of {}, a type of food.",
           "a glass of {}." if drink else "a plate of {}."]
@@ -387,7 +393,7 @@ def evaluate(a) -> None:
     dev = torch.device(a.device if torch.cuda.is_available() else "cpu")
     d, foods, size = pd.read_pickle(OUT / "photos.pkl"), food_list(), MODELS[a.model][1]
     kcal = {r["label"]: float(r["kkal_100g"]) for r in csv.DictReader(open(HERE.parent / "nutrition" / "foods.csv", encoding="utf-8"))}
-    kcal = np.array([kcal[f["label"]] for f in foods])
+    kcal = np.array([kcal.get(f["label"], 0.0) for f in foods])
     model = pretrained(a.model, a.names, dev).to(dev).eval()
     zero = {k: v.detach().cpu().float().clone() for k, v in model.state_dict().items()}
     tuned = {k: v.float() for k, v in torch.load(OUT / f"e7_{a.model}_finetuned.pt", map_location="cpu").items()}
@@ -431,8 +437,10 @@ def evaluate(a) -> None:
         r["all"] = score(ids, te.y.values, kcal)
         g = te[te.source == "food101"]
         r["food101_known_list"] = score(run(lambda x: model(x) + only, g.reset_index(drop=True), size, dev, a.workers)[0], g.y.values)
+        none = len(foods) - 1  # food that is taken for something else
+        r["food_called_not_food_percent"] = round(float((ids[te.y.values != none, 0] == none).mean() * 100), 2)
         report["test"][name] = r
-        print(name, json.dumps({k: (v["top1"], v["top3"]) for k, v in r.items()}), flush=True)
+        print(name, json.dumps({k: (v["top1"], v["top3"]) if isinstance(v, dict) else v for k, v in r.items()}), flush=True)
         if name == "mixed_int8":
             out = te[["source", "key", "label"]].copy()
             for k in range(3):

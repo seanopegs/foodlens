@@ -42,6 +42,7 @@ FOLDERS = {  # Kaggle dataset -> short source name; the folder name is the class
     "jajanan-tradisional-jawa-tengah": "jajanan6", "padangfood": "padang9", "folder-makanan-indonesia": "indofood12",
     "fruits262": "fruits262", "indian-food-images-dataset": "indian", "food-image-classification-dataset": "indian",
     "vietnamese-foods": "vietnam30",
+    "food5k-image-dataset": "food5k",       # only its photos without food are used
 }
 plain = lambda s: re.sub(r"[^\x00-\x7f]+", "?", s).strip()
 fraction = lambda key: int(hashlib.md5(key.encode()).hexdigest()[:8], 16) / 0xFFFFFFFF
