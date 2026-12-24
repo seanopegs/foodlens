@@ -49,7 +49,9 @@ SEED = 42
 # --- food names ---------------------------------------------------------------------------
 
 def food_list() -> list[dict]:
-    return list(csv.DictReader(open(HERE.parent / "nutrition" / "labels.csv", encoding="utf-8")))
+    """The foods to recognise. Extras such as cooking oil can only be added by hand in the app."""
+    rows = csv.DictReader(open(HERE.parent / "nutrition" / "labels.csv", encoding="utf-8"))
+    return [r for r in rows if r["kind"] != "extra"]
 
 
 def names(text: str) -> list[str]:

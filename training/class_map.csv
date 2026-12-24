@@ -786,6 +786,7 @@ foodrec22,"Juice, orange",orange_juice
 foodrec22,Beer,beer
 foodrec22,Herbal tea,herbal_tea
 foodrec22,Salmon,grilled_salmon
+foodrec22,Gruy?re,cheese
 foodrec22,"Yaourt, yahourt, yogourt ou yoghourt, natural",yogurt
 foodrec22,Hummus,hummus
 foodrec22,Pasta,pasta
@@ -825,6 +826,7 @@ foodrec22,"Beetroot, steamed, without addition of salt",beetroot
 foodrec22,Corn,corn
 foodrec22,Green olives,olives
 foodrec22,Green asparagus,asparagus
+foodrec22,"Cr?pe, plain",crepe
 foodrec22,Semi-hard cheese,cheese
 foodrec22,"Risotto, without cheese, cooked",risotto
 foodrec22,Sugar Melon,melon
@@ -848,6 +850,7 @@ foodrec22,"Curry, vegetarian",vegetable_curry
 foodrec22,Guacamole,guacamole
 foodrec22,Salad dressing,salad_dressing
 foodrec22,"Soup, vegetable",vegetable_soup
+foodrec22,M?esli,granola
 foodrec22,Ketchup,ketchup
 foodrec22,Chocolate,chocolate_bar
 foodrec22,Bolognaise sauce,sauce
@@ -874,6 +877,7 @@ foodrec22,"Sauce, roast",sauce
 foodrec22,Sausage,sausage
 foodrec22,"Bread, nut",whole_wheat_bread
 foodrec22,Couscous,couscous
+foodrec22,Crunch M?esli,granola
 foodrec22,Pomegranate,pomegranate
 foodrec22,"Rice, Basmati",steamed_rice
 foodrec22,Milk chocolate,chocolate_bar
@@ -896,6 +900,7 @@ foodrec22,"Salt cake (vegetables, filled)",quiche
 foodrec22,"Omelette, plain",omelette
 foodrec22,"Syrup (diluted, ready to drink)",syrup_drink
 foodrec22,"Beans, kidney",kidney_beans
+foodrec22,"Pasta, H?rnli",pasta
 foodrec22,Pumpkin,pumpkin
 foodrec22,Brownie,brownie
 foodrec22,Pistachio,pistachios
@@ -905,6 +910,7 @@ foodrec22,"Bread, black",whole_wheat_bread
 foodrec22,Pineapple,pineapple
 foodrec22,"Chicken, leg",roast_chicken
 foodrec22,"Soup of lentils, Dahl (Dhal)",dal
+foodrec22,"Taboul?, prepared, with couscous",tabbouleh
 foodrec22,Ham,ham
 foodrec22,Corn crisps,tortilla_chips
 foodrec22,"Greek Yaourt, yahourt, yogourt ou yoghourt",yogurt
@@ -1016,6 +1022,7 @@ foodrec22,Sweets / candies,candy
 foodrec22,Cocktail,cocktail
 foodrec22,Cheesecake,cheesecake
 foodrec22,"Sandwich (ham, cheese and butter)",ham_cheese_sandwich
+foodrec22,"Vanille cream, cooked, Custard, Cr?me dessert",custard_pudding
 foodrec22,"Pork, chop",pork_chop
 foodrec22,Coca Cola Zero,cola
 foodrec22,"Lamb, chop",lamb_chop
@@ -1036,6 +1043,7 @@ foodrec22,Perch fillets (lake),grilled_fish_fillet
 foodrec22,Carrot cake,carrot_cake
 foodrec22,Croque monsieur,croque_madame
 foodrec22,"Ham, turkey",ham
+foodrec22,"Aperitif, with alcohol, ap?rol, Spritz",cocktail
 foodrec22,"Rice, Jasmin",steamed_rice
 foodrec22,"Pie, rhubarb, baked, with cake dough",fruit_tart
 foodrec22,Cake (oblong),butter_cake
@@ -1126,6 +1134,7 @@ fruits262,carambola,star_fruit
 fruits262,strawberry,strawberries
 fruits262,tomato,tomato
 fruits262,watermelon,watermelon
+fruits262,passion fruit,passion_fruit
 fruits262,olive,olives
 fruits262,corn kernel,corn
 indian,aloo_gobi,aloo_gobi
