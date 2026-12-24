@@ -1,9 +1,10 @@
-"""Vision Transformer (ViT-B/16) of the food recogniser, written out in plain PyTorch.
+"""Vision Transformer (ViT-B) of the food recogniser, written out in plain PyTorch.
 
 The layers follow the image encoder of SigLIP 2 (Tschannen et al., 2025), so its pretrained
-weights can be loaded with `load_siglip_weights`. An image becomes 14 x 14 patches of 16 pixels,
-12 transformer blocks let the patches exchange information, and attention pooling turns them
-into one vector of 768 numbers. That vector is compared with one vector per food name.
+weights can be loaded with `siglip_to_foodvit`. An image becomes a grid of patches (14 x 14
+patches of 16 pixels in the B/16 version), 12 transformer blocks let the patches exchange
+information, and attention pooling turns them into one vector of 768 numbers. That vector is
+compared with one vector per food name.
 """
 from __future__ import annotations
 
@@ -13,8 +14,7 @@ import torch
 import torch.nn.functional as F
 from torch import nn
 
-IMAGE_SIZE, PATCH, WIDTH, DEPTH, HEADS, MLP_WIDTH = 224, 16, 768, 12, 12, 3072
-MEAN = STD = 0.5  # pixels are scaled to -1 .. 1
+WIDTH, DEPTH, HEADS, MLP_WIDTH = 768, 12, 12, 3072
 
 
 class Attention(nn.Module):
@@ -85,12 +85,12 @@ class AttentionPool(nn.Module):
 
 
 class FoodViT(nn.Module):
-    """Image (N x 3 x 224 x 224, values -1 .. 1) -> unit vector per image (N x 768)."""
+    """Image (N x 3 x size x size, values -1 .. 1) -> unit vector per image (N x 768)."""
 
-    def __init__(self, drop: float = 0.0):
+    def __init__(self, drop: float = 0.0, image_size: int = 224, patch: int = 16):
         super().__init__()
-        self.patches = nn.Conv2d(3, WIDTH, PATCH, stride=PATCH)
-        self.position = nn.Parameter(torch.zeros(1, (IMAGE_SIZE // PATCH) ** 2, WIDTH))
+        self.patches = nn.Conv2d(3, WIDTH, patch, stride=patch)
+        self.position = nn.Parameter(torch.zeros(1, (image_size // patch) ** 2, WIDTH))
         rates = [drop * i / (DEPTH - 1) for i in range(DEPTH)]
         self.blocks = nn.ModuleList(Block(WIDTH, HEADS, MLP_WIDTH, r) for r in rates)
         self.norm = nn.LayerNorm(WIDTH, eps=1e-6)
@@ -137,10 +137,3 @@ def siglip_to_foodvit(state: dict[str, torch.Tensor]) -> dict[str, torch.Tensor]
         else:
             raise KeyError(f"unknown SigLIP weight: {key}")
     return out
-
-
-def load_siglip_weights(model: FoodViT, path: str) -> FoodViT:
-    from safetensors.torch import load_file
-
-    model.load_state_dict(siglip_to_foodvit(load_file(path)))
-    return model
