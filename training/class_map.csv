@@ -1,0 +1,1075 @@
+source,class,label
+food101,apple_pie,apple_pie
+food101,baby_back_ribs,baby_back_ribs
+food101,baklava,baklava
+food101,beef_carpaccio,beef_carpaccio
+food101,beef_tartare,beef_tartare
+food101,beet_salad,beet_salad
+food101,beignets,beignets
+food101,bibimbap,bibimbap
+food101,bread_pudding,bread_pudding
+food101,breakfast_burrito,breakfast_burrito
+food101,bruschetta,bruschetta
+food101,caesar_salad,caesar_salad
+food101,cannoli,cannoli
+food101,caprese_salad,caprese_salad
+food101,carrot_cake,carrot_cake
+food101,ceviche,ceviche
+food101,cheesecake,cheesecake
+food101,cheese_plate,cheese_plate
+food101,chicken_curry,chicken_curry
+food101,chicken_quesadilla,chicken_quesadilla
+food101,chicken_wings,chicken_wings
+food101,chocolate_cake,chocolate_cake
+food101,chocolate_mousse,chocolate_mousse
+food101,churros,churros
+food101,clam_chowder,clam_chowder
+food101,club_sandwich,club_sandwich
+food101,crab_cakes,crab_cakes
+food101,creme_brulee,creme_brulee
+food101,croque_madame,croque_madame
+food101,cup_cakes,cup_cakes
+food101,deviled_eggs,deviled_eggs
+food101,donuts,donuts
+food101,dumplings,dumplings
+food101,edamame,edamame
+food101,eggs_benedict,eggs_benedict
+food101,escargots,escargots
+food101,falafel,falafel
+food101,filet_mignon,filet_mignon
+food101,fish_and_chips,fish_and_chips
+food101,foie_gras,foie_gras
+food101,french_fries,french_fries
+food101,french_onion_soup,french_onion_soup
+food101,french_toast,french_toast
+food101,fried_calamari,fried_calamari
+food101,fried_rice,fried_rice
+food101,frozen_yogurt,frozen_yogurt
+food101,garlic_bread,garlic_bread
+food101,gnocchi,gnocchi
+food101,greek_salad,greek_salad
+food101,grilled_cheese_sandwich,grilled_cheese_sandwich
+food101,grilled_salmon,grilled_salmon
+food101,guacamole,guacamole
+food101,gyoza,gyoza
+food101,hamburger,hamburger
+food101,hot_and_sour_soup,hot_and_sour_soup
+food101,hot_dog,hot_dog
+food101,huevos_rancheros,huevos_rancheros
+food101,hummus,hummus
+food101,ice_cream,ice_cream
+food101,lasagna,lasagna
+food101,lobster_bisque,lobster_bisque
+food101,lobster_roll_sandwich,lobster_roll_sandwich
+food101,macaroni_and_cheese,macaroni_and_cheese
+food101,macarons,macarons
+food101,miso_soup,miso_soup
+food101,mussels,mussels
+food101,nachos,nachos
+food101,omelette,omelette
+food101,onion_rings,onion_rings
+food101,oysters,oysters
+food101,pad_thai,pad_thai
+food101,paella,paella
+food101,pancakes,pancakes
+food101,panna_cotta,panna_cotta
+food101,peking_duck,peking_duck
+food101,pho,pho
+food101,pizza,pizza
+food101,pork_chop,pork_chop
+food101,poutine,poutine
+food101,prime_rib,prime_rib
+food101,pulled_pork_sandwich,pulled_pork_sandwich
+food101,ramen,ramen
+food101,ravioli,ravioli
+food101,red_velvet_cake,red_velvet_cake
+food101,risotto,risotto
+food101,samosa,samosa
+food101,sashimi,sashimi
+food101,scallops,scallops
+food101,seaweed_salad,seaweed_salad
+food101,shrimp_and_grits,shrimp_and_grits
+food101,spaghetti_bolognese,spaghetti_bolognese
+food101,spaghetti_carbonara,spaghetti_carbonara
+food101,spring_rolls,spring_rolls
+food101,steak,steak
+food101,strawberry_shortcake,strawberry_shortcake
+food101,sushi,sushi
+food101,tacos,tacos
+food101,takoyaki,takoyaki
+food101,tiramisu,tiramisu
+food101,tuna_tartare,tuna_tartare
+food101,waffles,waffles
+isia500,Aburaage,tahu_goreng
+isia500,Aligot,mashed_potatoes
+isia500,Almond_biscuit,biscuits
+isia500,Aloo_gobi,aloo_gobi
+isia500,Ambrosia_(fruit_salad),fruit_salad
+isia500,Anago,unagi
+isia500,Anzac_biscuit,biscuits
+isia500,Apple_cobbler,fruit_crumble
+isia500,Apple_crisp,fruit_crumble
+isia500,Apple_pie,apple_pie
+isia500,Apple_strudel,apple_strudel
+isia500,Asam_pedas,asam_pedas
+isia500,Ayam_bakar,ayam_bakar
+isia500,Ayam_betutu,ayam_betutu
+isia500,Ayam_goreng,ayam_goreng
+isia500,BLT_sandwich,blt_sandwich
+isia500,Bacon_egg_and_cheese_sandwich,egg_sandwich
+isia500,Banana_bread,banana_bread
+isia500,Banana_pancakes,pancakes
+isia500,Banana_split,banana_split
+isia500,Bean_salad,bean_salad
+isia500,Beef_noodle_soup,beef_noodle_soup
+isia500,Beignet,beignets
+isia500,Bibimbap,bibimbap
+isia500,Biryani,biryani
+isia500,Blackberry_pie,berry_pie
+isia500,Blueberry_pie,berry_pie
+isia500,Boiled_peanuts,kacang_rebus
+isia500,Borscht,borscht
+isia500,Botan-ebi,sashimi
+isia500,Botifarra,sausage
+isia500,Bouillabaisse,bouillabaisse
+isia500,Bourbon_chicken,orange_chicken
+isia500,Bread_roll,bread_roll
+isia500,Broccoli_slaw,coleslaw
+isia500,Bruschetta,bruschetta
+isia500,Bubur_ayam,bubur_ayam
+isia500,Bugnes,beignets
+isia500,Bun_bo_hue,bun_bo_hue
+isia500,Burrito,burrito
+isia500,Butadon,butadon
+isia500,Butter_pecan,ice_cream
+isia500,Cabbage_soup,vegetable_soup
+isia500,Caesar_salad,caesar_salad
+isia500,Calamari,fried_calamari
+isia500,Caldo_verde,vegetable_soup
+isia500,Caprese_salad,caprese_salad
+isia500,Carpaccio,beef_carpaccio
+isia500,Carrot_cake,carrot_cake
+isia500,Carrot_juice,carrot_juice
+isia500,Carrot_soup,pumpkin_soup
+isia500,Ceviche,ceviche
+isia500,Cheese_maki,sushi
+isia500,Cheesecake,cheesecake
+isia500,Cherry_ice_cream,ice_cream
+isia500,Cherry_pie,berry_pie
+isia500,Chicken_curry,chicken_curry
+isia500,Chicken_fingers,chicken_nuggets
+isia500,Chicken_noodle_soup,chicken_soup
+isia500,Chicken_nugget,chicken_nuggets
+isia500,Chicken_parmigiana,chicken_parmigiana
+isia500,Chicken_soup,chicken_soup
+isia500,Chili_con_carne,chili_con_carne
+isia500,Chilli_crab,chilli_crab
+isia500,Chow_mein,mie_goreng
+isia500,Chowder,clam_chowder
+isia500,Christmas_cake,fruit_cake
+isia500,Clam_chowder,clam_chowder
+isia500,Claypot_chicken_rice,claypot_rice
+isia500,Club_sandwich,club_sandwich
+isia500,Cobbler_food,fruit_crumble
+isia500,Coconut_cake,wingko
+isia500,Coconut_shrimp,fried_shrimp
+isia500,Colcannon,mashed_potatoes
+isia500,Coleslaw,coleslaw
+isia500,Congee,congee
+isia500,Corn_chip,tortilla_chips
+isia500,Corn_soup,corn_soup
+isia500,Corn_tortilla,tortilla
+isia500,Corned_beef_sandwich,corned_beef_sandwich
+isia500,Cotoletta,schnitzel
+isia500,Crab_cake,crab_cakes
+isia500,Crab_in_Padang_sauce,chilli_crab
+isia500,Cream_of_broccoli_soup,broccoli_soup
+isia500,Cream_of_mushroom_soup,mushroom_soup
+isia500,Croissant,croissant
+isia500,Crumble,fruit_crumble
+isia500,Cured_salmon,smoked_salmon
+isia500,Curry_Mee,laksa
+isia500,Curry_goat,gulai_kambing
+isia500,Curry_rice,curry_rice
+isia500,Denver_omelette,omelette
+isia500,Denver_sandwich,egg_sandwich
+isia500,Doughnut,donuts
+isia500,Drunken_chicken,poached_chicken
+isia500,Drunken_shrimp,shrimp
+isia500,Edamame,edamame
+isia500,Eisbein,pork_knuckle
+isia500,Es_campur,es_campur
+isia500,Filet_mignon,filet_mignon
+isia500,Fish_chowder,clam_chowder
+isia500,Fish_head_curry,gulai_ikan
+isia500,Fish_steak,grilled_fish_fillet
+isia500,Fishcake,fishcake
+isia500,Fondue,fondue
+isia500,French_onion_soup,french_onion_soup
+isia500,French_toast,french_toast
+isia500,Fried_Tofu,tahu_goreng
+isia500,Fried_aubergine,eggplant
+isia500,Fried_cheese,cheese_sticks
+isia500,Fried_chicken,fried_chicken
+isia500,Fried_rice,fried_rice
+isia500,Galbi,galbi
+isia500,Garlic_bread,garlic_bread
+isia500,Ginger_beef,mongolian_beef
+isia500,Golabki,cabbage_rolls
+isia500,Goulash,goulash
+isia500,Gravlax,smoked_salmon
+isia500,Green_papaya_salad,papaya_salad
+isia500,Gulai_Ayam,chicken_curry
+isia500,Hae_mee,hokkien_mee
+isia500,Ham_and_cheese_sandwich,ham_cheese_sandwich
+isia500,Har_gow,dim_sum
+isia500,Hokkien_mee,hokkien_mee
+isia500,Hongshao_rou,braised_pork_belly
+isia500,Hot_and_sour_soup,hot_and_sour_soup
+isia500,Huevos_rancheros,huevos_rancheros
+isia500,Hummus,hummus
+isia500,Ikan_bakar,ikan_bakar
+isia500,Ikan_goreng,ikan_goreng
+isia500,Italian_tomato_pie,pizza
+isia500,Jajangmyeon,jajangmyeon
+isia500,Jambalaya,jambalaya
+isia500,Japchae,japchae
+isia500,Kakuni,braised_pork_belly
+isia500,Katsudon,katsudon
+isia500,Key_lime_pie,key_lime_pie
+isia500,Korean_fried_chicken,korean_fried_chicken
+isia500,Kung_Pao_chicken,kung_pao_chicken
+isia500,Kwetiau_goreng,kwetiau_goreng
+isia500,Laddu,laddu
+isia500,Laksa,laksa
+isia500,Lasagna,lasagna
+isia500,Lebkuchen,biscuits
+isia500,Lemon_chicken,orange_chicken
+isia500,Lemon_meringue_pie,lemon_meringue_pie
+isia500,Lentil_soup,lentil_soup
+isia500,Lo_mein,mie_goreng
+isia500,Lobster_bisque,lobster_bisque
+isia500,Mango_pomelo_sago,mango_sago
+isia500,Meatloaf,meatloaf
+isia500,Mee_pok,wonton_noodles
+isia500,Melt_sandwich,grilled_cheese_sandwich
+isia500,Michigan_hot_dog,hot_dog
+isia500,Mie_goreng,mie_goreng
+isia500,Milk_Shake,milkshake
+isia500,Minestrone,minestrone
+isia500,Mission_burrito,burrito
+isia500,Mongolian_beef,mongolian_beef
+isia500,Mousse,chocolate_mousse
+isia500,Mozzarella_sticks,cheese_sticks
+isia500,Mushy_peas,peas
+isia500,Mutton_korma,gulai_kambing
+isia500,Nasi_goreng,fried_rice
+isia500,Nasi_liwet,nasi_liwet
+isia500,Natto,natto
+isia500,Nuomici,mochi
+isia500,Olivier_salad,potato_salad
+isia500,Onigiri,onigiri
+isia500,Oysters_Rockefeller,oysters
+isia500,Paczki,donuts
+isia500,Paella,paella
+isia500,Pakora,pakora
+isia500,Pasta_al_pomodoro,penne_tomato
+isia500,Pasta_alla_Norma,penne_tomato
+isia500,Pho,pho
+isia500,Pig's_trotters,pork_knuckle
+isia500,Pineapple_tart,nastar
+isia500,Pizza_carbonara,pizza
+isia500,Pizza_pugliese,pizza
+isia500,Poori,poori
+isia500,Pork_ribs,baby_back_ribs
+isia500,Pot_roast,roast_beef
+isia500,Potato_salad,potato_salad
+isia500,Poutine,poutine
+isia500,Prawn_cocktail,shrimp
+isia500,Profiterole,cream_puff
+isia500,Pumpkin_bread,banana_bread
+isia500,Pumpkin_pie,pumpkin_pie
+isia500,Quesadilla,chicken_quesadilla
+isia500,Rack_of_lamb,lamb_chop
+isia500,Ramen,ramen
+isia500,Red_slaw,coleslaw
+isia500,Rendang,rendang
+isia500,Rice_ball,onigiri
+isia500,Rogan_josh,gulai_kambing
+isia500,Samosa,samosa
+isia500,Sapo_tahu,sapo_tahu
+isia500,Sardine,sardines
+isia500,Sausage_bun,sausage_roll
+isia500,Sausage_roll,sausage_roll
+isia500,Sauteed_mushrooms,mushrooms
+isia500,Scampi,shrimp
+isia500,Sesame_chicken,orange_chicken
+isia500,Shanghai_fried_noodles,mie_goreng
+isia500,She-crab_soup,lobster_bisque
+isia500,Smoked_salmon,smoked_salmon
+isia500,Soba,soba
+isia500,Squash_soup,pumpkin_soup
+isia500,Steak_tartare,beef_tartare
+isia500,Steamed_clams,clams
+isia500,Stir-fried_tomato_and_scrambled_eggs,tomato_egg
+isia500,Strawberry_cheesecake,cheesecake
+isia500,Strawberry_ice_cream,ice_cream
+isia500,Strawberry_jam,jam
+isia500,Strawberry_pie,berry_pie
+isia500,Strawberry_sundae,sundae
+isia500,Stuffed_peppers,stuffed_peppers
+isia500,Suckling_pig,suckling_pig
+isia500,Sweet_potato_pie,pumpkin_pie
+isia500,Tabbouleh,tabbouleh
+isia500,Takoyaki,takoyaki
+isia500,Tiramisu,tiramisu
+isia500,Tobiko,sushi
+isia500,Tomato_bredie,beef_stew
+isia500,Tomato_omelette,omelette
+isia500,Tomato_soup,tomato_soup
+isia500,Torta_caprese,chocolate_cake
+isia500,Tourtiere,pot_pie
+isia500,Tsukemono,pickles
+isia500,Tuna_salad,tuna_salad
+isia500,Twix,chocolate_bar
+isia500,Unagi,unagi
+isia500,Vegetarian_chili,chili_con_carne
+isia500,Vindaloo,chicken_curry
+isia500,Wakame,seaweed_salad
+isia500,Wenchang_chicken,poached_chicken
+isia500,White_boiled_shrimp,shrimp
+isia500,White_cut_chicken,poached_chicken
+isia500,Wonton_noodles,wonton_noodles
+isia500,Youtiao,youtiao
+isia500,hamburgers,hamburger
+isia500,Agedashi_tofu,tahu_goreng
+isia500,Arros_negre,paella
+isia500,Avocado_sauce,guacamole
+isia500,Avocado_toast,avocado_toast
+isia500,Bacon_and_eggs,bacon_and_eggs
+isia500,Baked_beans,baked_beans
+isia500,Beef_Wellington,beef_wellington
+isia500,Beef_chow_fun,kwetiau_goreng
+isia500,Black_Forest_gateau,black_forest_cake
+isia500,Bubur_kacang_hijau,bubur_kacang_hijau
+isia500,Butter_cake,butter_cake
+isia500,Cafe_liegeois,sundae
+isia500,Champurrado,hot_chocolate
+isia500,Char_kway_teow,kwetiau_goreng
+isia500,Chicken_salad,chicken_salad
+isia500,Chinese_chicken_salad,chicken_salad
+isia500,Corn_crab_soup,corn_soup
+isia500,Corn_dog,corn_dog
+isia500,Currywurst,sausage
+isia500,Deep-fried_peanuts,peanuts
+isia500,Es_pisang_ijo,es_pisang_ijo
+isia500,Fish_ball,fish_ball_soup
+isia500,Frappe,frappe
+isia500,Fried_noodles,mie_goreng
+isia500,Greek_salad,greek_salad
+isia500,Hainanese_chicken_rice,hainanese_chicken_rice
+isia500,Ham_sandwich,ham_cheese_sandwich
+isia500,Hiyayakko,tofu
+isia500,Jambonneau,pork_knuckle
+isia500,Lamb_chop,lamb_chop
+isia500,Lemon_ice_box_pie,key_lime_pie
+isia500,Lemonade,lemonade
+isia500,Macaron,macarons
+isia500,Mango_pudding,mango_pudding
+isia500,Mapo_doufu,mapo_tofu
+isia500,Mutton_handi,gulai_kambing
+isia500,Nachos,nachos
+isia500,Naengmyeon,naengmyeon
+isia500,Nasi_kuning,nasi_kuning
+isia500,Onion_ring,onion_rings
+isia500,Orange_chicken,orange_chicken
+isia500,Pasta,pasta
+isia500,Pea_soup,pea_soup
+isia500,Peanut_butter_cookie,chocolate_chip_cookie
+isia500,Pickled_cucumber,pickles
+isia500,Pork_knuckle,pork_knuckle
+isia500,Quiche_Lorraine,quiche
+isia500,Rice_pudding,rice_pudding
+isia500,Samgyetang,samgyetang
+isia500,Sashimi,sashimi
+isia500,Sausage_sandwich,hot_dog
+isia500,Schweinshaxe,pork_knuckle
+isia500,Seafood_pizza,pizza
+isia500,Spinach_salad,green_salad
+isia500,Steamed_rice,steamed_rice
+isia500,Strawberry_cake,strawberry_shortcake
+isia500,Strawberry_tart,fruit_tart
+isia500,Tacos,tacos
+isia500,Tonkatsu,tonkatsu
+isia500,Tonkotsu_ramen,ramen
+isia500,Tuna_fish_sandwich,tuna_sandwich
+isia500,Turnip_cake,turnip_cake
+isia500,kebab,kebab
+snacks,ampyang,ampyang
+snacks,arem-arem,arem_arem
+snacks,arum manis,cotton_candy
+snacks,bakpao,steamed_bun
+snacks,bakwan,bakwan
+snacks,biji salak,biji_salak
+snacks,bika ambon,bika_ambon
+snacks,bolen,pisang_bolen
+snacks,bolu gulung,swiss_roll
+snacks,bolu karamel,bolu_karamel
+snacks,bolu kukus,bolu_kukus
+snacks,brem,brem
+snacks,bubur mutiara,bubur_mutiara
+snacks,bubur sumsum,bubur_sumsum
+snacks,cenil,cenil
+snacks,cilok,cilok
+snacks,cimol,cimol
+snacks,cireng,cireng
+snacks,combro,combro
+snacks,dadar gulung,dadar_gulung
+snacks,dodol,dodol
+snacks,donat,donuts
+snacks,geplak,geplak
+snacks,getas,gemblong
+snacks,gethuk pisang,getuk
+snacks,getuk goreng,getuk_goreng
+snacks,getuk lindri,getuk
+snacks,kembang goyang,kembang_goyang
+snacks,keripik pisang,keripik_pisang
+snacks,keripik singkong,keripik_singkong
+snacks,keripik tempe,keripik_tempe
+snacks,klepon,klepon
+snacks,kroket,kroket
+snacks,kue akar kelapa,akar_kelapa
+snacks,kue ape,kue_ape
+snacks,kue apem,apem
+snacks,kue bangkit,kue_bangkit
+snacks,kue bawang,kue_bawang
+snacks,kue carabikang,carabikang
+snacks,kue cubit,kue_cubit
+snacks,kue cucur,kue_cucur
+snacks,kue gemblong,gemblong
+snacks,kue kacang,kue_kacang
+snacks,kue lekker,kue_leker
+snacks,kue lidah kucing,lidah_kucing
+snacks,kue lumpur,kue_lumpur
+snacks,kue lupis,lupis
+snacks,kue mochi,mochi
+snacks,kue pancong,kue_pukis
+snacks,kue pastel,pastel
+snacks,kue pukis,kue_pukis
+snacks,kue putu,kue_putu
+snacks,kue putu ayu,putu_ayu
+snacks,kue sagon,kue_sagon
+snacks,kue semprong,kue_semprong
+snacks,kue sus,cream_puff
+snacks,kue talam,kue_talam
+snacks,kue thok,kue_ku
+snacks,kue wajik,wajik
+snacks,kue yangko,mochi
+snacks,lapis beras,kue_lapis
+snacks,lapis legit,lapis_legit
+snacks,lemper,lemper
+snacks,lumpia,spring_rolls
+snacks,martabak manis,martabak_manis
+snacks,nagasari,nagasari
+snacks,onde-onde,onde_onde
+snacks,otak-otak,otak_otak
+snacks,pisang goreng,pisang_goreng
+snacks,rempeyek,rempeyek
+snacks,rengginang,rengginang
+snacks,risol,risoles
+snacks,serabi,serabi
+snacks,sosis solo,risoles
+snacks,tahu isi,tahu_isi
+snacks,tape ketan,tape_ketan
+snacks,tape singkong,tape_singkong
+snacks,tempe mendoan,tempe_mendoan
+snacks,wingko babat,wingko
+indofood25,air,water
+indofood25,anggur,grapes
+indofood25,apel,apple
+indofood25,bakso,bakso
+indofood25,bakwan,bakwan
+indofood25,batagor,batagor
+indofood25,bubur,bubur_ayam
+indofood25,burger,hamburger
+indofood25,cakwe,youtiao
+indofood25,capcay,cap_cay
+indofood25,crepes,crepe
+indofood25,cumi,fried_calamari
+indofood25,donat,donuts
+indofood25,durian,durian
+indofood25,es krim,ice_cream
+indofood25,fu yung hai,fu_yung_hai
+indofood25,gudeg,gudeg
+indofood25,jeruk,orange
+indofood25,kebab,kebab
+indofood25,kerupuk,kerupuk
+indofood25,kopi,black_coffee
+indofood13,Ayam Goreng,ayam_goreng
+indofood13,Burger,hamburger
+indofood13,French Fries,french_fries
+indofood13,Gado-Gado,gado_gado
+indofood13,Ikan Goreng,ikan_goreng
+indofood13,Mie Goreng,mie_goreng
+indofood13,Nasi Goreng,fried_rice
+indofood13,Nasi Padang,nasi_padang
+indofood13,Pizza,pizza
+indofood13,Rawon,rawon
+indofood13,Rendang,rendang
+indofood13,Sate,sate_ayam
+indofood13,Soto,soto_ayam
+indofood5,bakso,bakso
+indofood5,gado,gado_gado
+indofood5,gudeg,gudeg
+indofood5,rendang,rendang
+indofood5,sate,sate_ayam
+soto6,coto_makassar,coto_makassar
+soto6,soto_bandung,soto_bandung
+soto6,soto_betawi,soto_betawi
+soto6,soto_lamongan,soto_ayam
+soto6,soto_medan,soto_betawi
+soto6,soto_padang,soto_padang
+jajanan6,grontol,grontol
+jajanan6,lanting,lanting
+jajanan6,lumpia,spring_rolls
+jajanan6,putu ayu,putu_ayu
+jajanan6,serabi solo,serabi
+jajanan6,wajik,wajik
+padang9,ayam_goreng,ayam_goreng
+padang9,ayam_pop,ayam_pop
+padang9,daging_rendang,rendang
+padang9,dendeng_batokok,dendeng_balado
+padang9,gulai_ikan,gulai_ikan
+padang9,gulai_tambusu,gulai_tambusu
+padang9,gulai_tunjang,gulai_tunjang
+padang9,telur_balado,telur_balado
+padang9,telur_dadar,omelette
+indofood12,Ayam Bakar,ayam_bakar
+indofood12,Es cendol,es_cendol
+indofood12,Sate padang,sate_padang
+indofood12,dendeng balado,dendeng_balado
+indofood12,kue cubit,kue_cubit
+indofood12,mie ayam,mie_ayam
+indofood12,nasigoreng,fried_rice
+indofood12,pempek,pempek
+indofood12,sayur asam,sayur_asem
+indofood12,seblak,seblak
+indofood12,siomay,siomay
+malaysia11,fish_and_chips,fish_and_chips
+malaysia11,fried_noodles,mie_goreng
+malaysia11,fried_rice,fried_rice
+malaysia11,hamburger,hamburger
+malaysia11,laksa,laksa
+malaysia11,mixed_rice,nasi_campur
+malaysia11,nasi_lemak,nasi_lemak
+malaysia11,popiah,popiah
+malaysia11,roti_canai,roti_canai
+malaysia11,satay,sate_ayam
+malaysia11,kaya_toast,roti_bakar
+uec256,1,steamed_rice
+uec256,2,unagi
+uec256,4,oyakodon
+uec256,5,katsudon
+uec256,6,curry_rice
+uec256,7,sushi
+uec256,9,fried_rice
+uec256,10,tempura
+uec256,11,bibimbap
+uec256,12,toast
+uec256,13,croissant
+uec256,14,bread_roll
+uec256,17,hamburger
+uec256,18,pizza
+uec256,20,udon
+uec256,21,udon
+uec256,22,soba
+uec256,23,ramen
+uec256,24,beef_noodle_soup
+uec256,26,mie_goreng
+uec256,28,okonomiyaki
+uec256,29,takoyaki
+uec256,30,gratin
+uec256,31,cap_cay
+uec256,32,kroket
+uec256,33,eggplant
+uec256,34,spinach
+uec256,35,tempura
+uec256,36,miso_soup
+uec256,37,corn_soup
+uec256,38,sausage
+uec256,40,omelette
+uec256,42,gyoza
+uec256,44,grilled_fish_fillet
+uec256,45,ikan_goreng
+uec256,46,grilled_salmon
+uec256,47,grilled_salmon
+uec256,48,sashimi
+uec256,49,ikan_bakar
+uec256,50,sukiyaki
+uec256,51,sweet_and_sour_pork
+uec256,52,sashimi
+uec256,53,steamed_egg
+uec256,54,tempura
+uec256,55,fried_chicken
+uec256,60,hamburg_steak
+uec256,61,steak
+uec256,62,ikan_bakar
+uec256,64,mapo_tofu
+uec256,65,yakitori
+uec256,66,cabbage_rolls
+uec256,67,omelette
+uec256,68,fried_egg
+uec256,69,natto
+uec256,70,tofu
+uec256,71,spring_rolls
+uec256,73,mongolian_beef
+uec256,74,braised_pork_belly
+uec256,76,sashimi
+uec256,77,sushi
+uec256,78,dorayaki
+uec256,79,udang_balado
+uec256,80,roast_chicken
+uec256,81,dim_sum
+uec256,82,omurice
+uec256,83,curry_rice
+uec256,84,spaghetti_bolognese
+uec256,85,fried_shrimp
+uec256,86,potato_salad
+uec256,87,green_salad
+uec256,88,pasta_salad
+uec256,90,miso_soup
+uec256,92,gyudon
+uec256,94,onigiri
+uec256,96,ramen
+uec256,97,hot_dog
+uec256,98,french_fries
+uec256,101,green_curry
+uec256,103,mango_pudding
+uec256,105,kimchi_stew
+uec256,109,bihun_goreng
+uec256,110,paella
+uec256,111,ramen
+uec256,113,chicken_curry
+uec256,114,pancakes
+uec256,116,crepe
+uec256,117,tiramisu
+uec256,118,waffles
+uec256,119,cheesecake
+uec256,120,strawberry_shortcake
+uec256,121,cap_cay
+uec256,123,risotto
+uec256,126,french_toast
+uec256,128,minestrone
+uec256,130,chicken_nuggets
+uec256,132,baguette
+uec256,133,congee
+uec256,134,unagi
+uec256,136,tofu
+uec256,138,sushi
+uec256,139,tonkatsu
+uec256,140,tonkatsu
+uec256,141,chicken_katsu
+uec256,145,bagel
+uec256,146,scone
+uec256,147,tortilla
+uec256,148,tacos
+uec256,149,nachos
+uec256,150,meatloaf
+uec256,151,scrambled_eggs
+uec256,152,gratin
+uec256,153,lasagna
+uec256,154,caesar_salad
+uec256,155,oatmeal
+uec256,158,muffin
+uec256,159,popcorn
+uec256,160,cream_puff
+uec256,161,donuts
+uec256,162,apple_pie
+uec256,163,sundae
+uec256,165,shish_kebab
+uec256,167,roast_duck
+uec256,168,shabu_shabu
+uec256,170,dumplings
+uec256,171,mooncake
+uec256,172,egg_tart
+uec256,173,beef_noodle_soup
+uec256,174,tonkatsu
+uec256,176,fish_ball_soup
+uec256,179,turnip_cake
+uec256,183,tom_yum
+uec256,184,papaya_salad
+uec256,185,hainanese_chicken_rice
+uec256,187,cap_cay
+uec256,188,mongolian_beef
+uec256,197,chicken_wings
+uec256,198,char_siu
+uec256,199,roast_duck
+uec256,201,wonton_soup
+uec256,206,pho
+uec256,207,bun_bo_hue
+uec256,209,spring_rolls
+uec256,212,steamed_bun
+uec256,221,sop_buntut
+uec256,222,adobo
+uec256,223,spring_rolls
+uec256,224,brownie
+uec256,225,churros
+uec256,226,jambalaya
+uec256,227,fried_rice
+uec256,228,ayam_goreng
+uec256,229,ayam_bakar
+uec256,230,bubur_ayam
+uec256,232,laksa
+uec256,233,mie_ayam
+uec256,234,mie_goreng
+uec256,235,nasi_campur
+uec256,236,nasi_padang
+uec256,237,nasi_uduk
+uec256,238,suckling_pig
+uec256,239,roti_bakar
+uec256,240,bak_kut_teh
+uec256,241,pastel
+uec256,242,mie_goreng
+uec256,243,jajangmyeon
+uec256,244,kung_pao_chicken
+uec256,245,youtiao
+uec256,246,eggplant
+uec256,247,ayam_kecap
+uec256,250,grilled_salmon
+uec256,256,hot_and_sour_soup
+foodrec22,Water,water
+foodrec22,"Salad, leaf / salad, green",green_salad
+foodrec22,"Bread, white",white_bread
+foodrec22,"Coffee, with caffeine",black_coffee
+foodrec22,"Tomato, raw",tomato
+foodrec22,Butter,butter
+foodrec22,"Bread, wholemeal",whole_wheat_bread
+foodrec22,"Carrot, raw",carrot
+foodrec22,Rice,steamed_rice
+foodrec22,Apple,apple
+foodrec22,Mixed vegetables,mixed_vegetables
+foodrec22,"Wine, red",red_wine
+foodrec22,Jam,jam
+foodrec22,Cucumber,cucumber
+foodrec22,Banana,banana
+foodrec22,"Espresso, with caffeine",espresso
+foodrec22,Potatoes steamed,boiled_potatoes
+foodrec22,Cheese,cheese
+foodrec22,Tea,hot_tea
+foodrec22,"Bell pepper, red, raw",bell_pepper
+foodrec22,Hard cheese,cheese
+foodrec22,"White coffee, with caffeine",latte
+foodrec22,"Bread, whole wheat",whole_wheat_bread
+foodrec22,Mixed salad (chopped without sauce),green_salad
+foodrec22,"Wine, white",white_wine
+foodrec22,Avocado,avocado
+foodrec22,Tomato sauce,sauce
+foodrec22,Broccoli,broccoli
+foodrec22,Strawberries,strawberries
+foodrec22,"Water, mineral",water
+foodrec22,"Pasta, spaghetti",pasta
+foodrec22,Honey,honey
+foodrec22,Zucchini,zucchini
+foodrec22,Dark chocolate,dark_chocolate
+foodrec22,Chicken,grilled_chicken
+foodrec22,"Chips, french fries",french_fries
+foodrec22,Braided white loaf,brioche
+foodrec22,"Pizza, Margherita, baked",pizza
+foodrec22,Mayonnaise,mayonnaise
+foodrec22,Almonds,almonds
+foodrec22,Blueberries,blueberries
+foodrec22,Salami,salami
+foodrec22,"Tea, green",green_tea
+foodrec22,Mixed nuts,mixed_nuts
+foodrec22,Leaf spinach,spinach
+foodrec22,"Juice, orange",orange_juice
+foodrec22,Beer,beer
+foodrec22,Herbal tea,herbal_tea
+foodrec22,Salmon,grilled_salmon
+foodrec22,"Yaourt, yahourt, yogourt ou yoghourt, natural",yogurt
+foodrec22,Hummus,hummus
+foodrec22,Pasta,pasta
+foodrec22,Black olives,olives
+foodrec22,Pear,pear
+foodrec22,"Cucumber, pickled",pickles
+foodrec22,French beans,green_beans
+foodrec22,Orange,orange
+foodrec22,Tofu,tofu
+foodrec22,"Salmon, smoked",smoked_salmon
+foodrec22,Mozzarella,mozzarella
+foodrec22,Dairy ice cream,ice_cream
+foodrec22,Croissant,croissant
+foodrec22,"Tea, black",hot_tea
+foodrec22,Cappuccino,cappuccino
+foodrec22,Kiwi,kiwi
+foodrec22,Sweet potato,sweet_potato
+foodrec22,"Pasta, penne",pasta
+foodrec22,Mandarine,mandarin
+foodrec22,Eggplant,eggplant
+foodrec22,"Salad, rocket",lettuce
+foodrec22,"Bread, French (white flour)",baguette
+foodrec22,"Ham, cooked",ham
+foodrec22,"Cake, chocolate",chocolate_cake
+foodrec22,"Sauce, cream",sauce
+foodrec22,"Bread, grain",whole_wheat_bread
+foodrec22,Milk,milk
+foodrec22,Biscuits,biscuits
+foodrec22,Balsamic salad dressing,salad_dressing
+foodrec22,Grapes,grapes
+foodrec22,Quinoa,quinoa
+foodrec22,Raspberries,raspberries
+foodrec22,Chickpeas,chickpeas
+foodrec22,French salad dressing,salad_dressing
+foodrec22,Cauliflower,cauliflower
+foodrec22,"Beetroot, steamed, without addition of salt",beetroot
+foodrec22,Corn,corn
+foodrec22,Green olives,olives
+foodrec22,Green asparagus,asparagus
+foodrec22,Semi-hard cheese,cheese
+foodrec22,"Risotto, without cheese, cooked",risotto
+foodrec22,Sugar Melon,melon
+foodrec22,"Pasta, twist",pasta
+foodrec22,Mushrooms,mushrooms
+foodrec22,"Salad, lambs' ear",lettuce
+foodrec22,Mushroom,mushrooms
+foodrec22,"Bacon, frying",bacon
+foodrec22,"Hamburger (Bread, meat, ketchup)",hamburger
+foodrec22,Fish,grilled_fish_fillet
+foodrec22,"Egg, scrambled, prepared",scrambled_eggs
+foodrec22,Walnut,walnuts
+foodrec22,"Ristretto, with caffeine",espresso
+foodrec22,"Chicken, breast",grilled_chicken
+foodrec22,Sauce (savoury),sauce
+foodrec22,Cashew nut,cashews
+foodrec22,"Mashed potatoes, prepared, with full fat milk, with butter",mashed_potatoes
+foodrec22,Ratatouille,ratatouille
+foodrec22,Apricots,apricot
+foodrec22,"Curry, vegetarian",vegetable_curry
+foodrec22,Guacamole,guacamole
+foodrec22,Salad dressing,salad_dressing
+foodrec22,"Soup, vegetable",vegetable_soup
+foodrec22,Ketchup,ketchup
+foodrec22,Chocolate,chocolate_bar
+foodrec22,Bolognaise sauce,sauce
+foodrec22,Apple pie,apple_pie
+foodrec22,Fruit salad,fruit_salad
+foodrec22,Lentils,lentils
+foodrec22,Baked potato,roast_potatoes
+foodrec22,"Pasta, wholemeal",pasta
+foodrec22,Lemon,lemon
+foodrec22,Tart,fruit_tart
+foodrec22,Caprese salad (Tomato Mozzarella),caprese_salad
+foodrec22,"Soup, pumpkin",pumpkin_soup
+foodrec22,"Bread, toast",toast
+foodrec22,Beef,steak
+foodrec22,Chicken curry (cream/coconut milk. curry spices/paste)),chicken_curry
+foodrec22,Tuna,canned_tuna
+foodrec22,"Pizza, with vegetables, baked",pizza
+foodrec22,Crisps,potato_chips
+foodrec22,"Sweet corn, canned",corn
+foodrec22,"Hazelnut-chocolate spread(Nutella, Ovomaltine, Caotina)",chocolate_spread
+foodrec22,"Pasta, linguini, parpadelle, Tagliatelle",pasta
+foodrec22,Nectarine,peach
+foodrec22,"Sauce, roast",sauce
+foodrec22,Sausage,sausage
+foodrec22,"Bread, nut",whole_wheat_bread
+foodrec22,Couscous,couscous
+foodrec22,Pomegranate,pomegranate
+foodrec22,"Rice, Basmati",steamed_rice
+foodrec22,Milk chocolate,chocolate_bar
+foodrec22,Sushi,sushi
+foodrec22,"Chicken, cut into stripes (only meat)",grilled_chicken
+foodrec22,Peanut butter,peanut_butter
+foodrec22,Peas,peas
+foodrec22,Pancakes,pancakes
+foodrec22,Mango,mango
+foodrec22,"Bread, wholemeal toast",toast
+foodrec22,Pork,pork_chop
+foodrec22,Peanut,peanuts
+foodrec22,Fajita (bread only),tortilla
+foodrec22,Peach,peach
+foodrec22,Croissant with chocolate filling,pain_au_chocolat
+foodrec22,"Watermelon, fresh",watermelon
+foodrec22,Cookies,chocolate_chip_cookie
+foodrec22,"Bread, half white",white_bread
+foodrec22,"Salt cake (vegetables, filled)",quiche
+foodrec22,"Omelette, plain",omelette
+foodrec22,"Syrup (diluted, ready to drink)",syrup_drink
+foodrec22,"Beans, kidney",kidney_beans
+foodrec22,Pumpkin,pumpkin
+foodrec22,Brownie,brownie
+foodrec22,Pistachio,pistachios
+foodrec22,Plums,plum
+foodrec22,"Beef, minced (only meat)",ground_beef
+foodrec22,"Bread, black",whole_wheat_bread
+foodrec22,Pineapple,pineapple
+foodrec22,"Chicken, leg",roast_chicken
+foodrec22,"Soup of lentils, Dahl (Dhal)",dal
+foodrec22,Ham,ham
+foodrec22,Corn crisps,tortilla_chips
+foodrec22,"Greek Yaourt, yahourt, yogourt ou yoghourt",yogurt
+foodrec22,Dates,dates
+foodrec22,"Carrot, steamed, without addition of salt",carrot
+foodrec22,Potato-gnocchi,gnocchi
+foodrec22,Rosti,hash_browns
+foodrec22,"Lasagne, meat, prepared",lasagna
+foodrec22,"Rice, whole-grain",brown_rice
+foodrec22,"Green bean, steamed, without addition of salt",green_beans
+foodrec22,Vegetables,mixed_vegetables
+foodrec22,"Bread, pita",pita
+foodrec22,"Vegetable mix, peas and carrots",mixed_vegetables
+foodrec22,Dried raisins,raisins
+foodrec22,Tomme,cheese
+foodrec22,"Bread, 5-grain",whole_wheat_bread
+foodrec22,Brioche,brioche
+foodrec22,"Beef, filet",steak
+foodrec22,Country fries,potato_wedges
+foodrec22,White asparagus,asparagus
+foodrec22,White cabbage,cabbage
+foodrec22,"Potatoes au gratin, dauphinois, prepared",gratin
+foodrec22,Falafel (balls),falafel
+foodrec22,Tiramisu,tiramisu
+foodrec22,Roll with pieces of chocolate,pain_au_chocolat
+foodrec22,Shrimp / prawn (large),shrimp
+foodrec22,"Bread, rye",whole_wheat_bread
+foodrec22,Greek salad,greek_salad
+foodrec22,"Bacon, cooking",bacon
+foodrec22,Chocolate mousse,chocolate_mousse
+foodrec22,Veal sausage,sausage
+foodrec22,Ice tea,iced_tea
+foodrec22,"Pizza, with ham, baked",pizza
+foodrec22,"Tea, peppermint",herbal_tea
+foodrec22,Shrimp / prawn (small),shrimp
+foodrec22,Chinese cabbage,bok_choy
+foodrec22,Fruit tart,fruit_tart
+foodrec22,"Juice, apple",apple_juice
+foodrec22,"Quiche, with cheese, baked, with puff pastry",quiche
+foodrec22,Kefir drink,yogurt_drink
+foodrec22,"Beetroot, raw",beetroot
+foodrec22,Lye pretzel (soft),pretzel
+foodrec22,Cervelat,sausage
+foodrec22,"Vegetable au gratin, baked",gratin
+foodrec22,Frying sausage,sausage
+foodrec22,"Beef, sirloin steak",steak
+foodrec22,"Sauce, mushroom",sauce
+foodrec22,"Chili con carne, prepared",chili_con_carne
+foodrec22,Wienerli (Swiss sausage),sausage
+foodrec22,Chocolate cookies,chocolate_chip_cookie
+foodrec22,"Tea, verveine",herbal_tea
+foodrec22,Veggie burger,hamburger
+foodrec22,Bacon,bacon
+foodrec22,"Bell pepper, red, stewed, without addition of fat, without addition of salt",bell_pepper
+foodrec22,"Porridge, prepared, with partially skimmed milk",oatmeal
+foodrec22,"Rusk, wholemeal",crackers
+foodrec22,Figs,fig
+foodrec22,"Pasta in butterfly form, farfalle",pasta
+foodrec22,Hamburger,hamburger
+foodrec22,"Zucchini, stewed, without addition of fat, without addition of salt",zucchini
+foodrec22,"Crisp bread, Wasa",crackers
+foodrec22,"Spinach, steamed, without addition of salt",spinach
+foodrec22,Pasta in conch form,pasta
+foodrec22,Smoothie,smoothie
+foodrec22,Spring roll (fried),spring_rolls
+foodrec22,"Lentils green (du Puy, du Berry)",lentils
+foodrec22,"Cordon bleu, from pork schnitzel, fried",schnitzel
+foodrec22,Cherries,cherries
+foodrec22,"Quiche, with spinach, baked, with cake dough",quiche
+foodrec22,Romanesco,broccoli
+foodrec22,Bulgur,couscous
+foodrec22,Lemon Cake,butter_cake
+foodrec22,Emmental cheese,cheese
+foodrec22,"Pork, escalope",pork_chop
+foodrec22,Chicken nuggets,chicken_nuggets
+foodrec22,"White bread with butter, eggs and milk",brioche
+foodrec22,"Bread, spelt",whole_wheat_bread
+foodrec22,Meatloaf,meatloaf
+foodrec22,"Beef, roast",roast_beef
+foodrec22,Cream spinach,spinach
+foodrec22,"Pie, plum, baked, with cake dough",fruit_tart
+foodrec22,"Pizza, with ham, with mushrooms, baked",pizza
+foodrec22,Fish fingers (breaded),fish_fingers
+foodrec22,Muffin,muffin
+foodrec22,"Shrimp, boiled",shrimp
+foodrec22,Crackers,crackers
+foodrec22,Coleslaw (chopped without sauce),coleslaw
+foodrec22,"Pasta, ravioli, stuffing",ravioli
+foodrec22,Fondue,fondue
+foodrec22,"Tuna, in oil, drained",canned_tuna
+foodrec22,"Potato salad, with mayonnaise yogurt dressing",potato_salad
+foodrec22,Cheddar,cheese
+foodrec22,Waffle,waffles
+foodrec22,Panna cotta,panna_cotta
+foodrec22,"Chicken, wing",chicken_wings
+foodrec22,"Latte macchiato, with caffeine",latte
+foodrec22,"Risotto, with mushrooms, cooked",risotto
+foodrec22,Cantonese fried rice,fried_rice
+foodrec22,Lamb,lamb_chop
+foodrec22,Coca Cola,cola
+foodrec22,Mousse,chocolate_mousse
+foodrec22,"Croissant, wholegrain",croissant
+foodrec22,Kaki,persimmon
+foodrec22,Apple crumble,fruit_crumble
+foodrec22,"Pasta, tortelloni, stuffing",ravioli
+foodrec22,"Savoy cabbage, steamed, without addition of salt",cabbage
+foodrec22,"Grapefruit, pomelo",pomelo
+foodrec22,Sweets / candies,candy
+foodrec22,Cocktail,cocktail
+foodrec22,Cheesecake,cheesecake
+foodrec22,"Sandwich (ham, cheese and butter)",ham_cheese_sandwich
+foodrec22,"Pork, chop",pork_chop
+foodrec22,Coca Cola Zero,cola
+foodrec22,"Lamb, chop",lamb_chop
+foodrec22,"Coffee, decaffeinated",black_coffee
+foodrec22,Lemon pie,lemon_meringue_pie
+foodrec22,Paprika chips,potato_chips
+foodrec22,Cod,grilled_fish_fillet
+foodrec22,Nuts,mixed_nuts
+foodrec22,Banana cake,banana_bread
+foodrec22,"Pie, apricot, baked, with cake dough",fruit_tart
+foodrec22,Minced meat,ground_beef
+foodrec22,Naan (indien bread),naan
+foodrec22,Biscuit with Butter,biscuits
+foodrec22,Fish crunchies (battered),fish_fingers
+foodrec22,Meat balls,meatballs
+foodrec22,Meringue,meringue
+foodrec22,Perch fillets (lake),grilled_fish_fillet
+foodrec22,Carrot cake,carrot_cake
+foodrec22,Croque monsieur,croque_madame
+foodrec22,"Ham, turkey",ham
+foodrec22,"Rice, Jasmin",steamed_rice
+foodrec22,"Pie, rhubarb, baked, with cake dough",fruit_tart
+foodrec22,Cake (oblong),butter_cake
+foodrec22,"Soup, tomato",tomato_soup
+foodrec22,Cooked sausage,sausage
+foodrec22,"Lasagne, vegetable, prepared",lasagna
+foodrec22,Damson plum,plum
+foodrec22,Prosecco,champagne
+foodrec22,"Soup, Miso",miso_soup
+foodrec22,"Mushroom, (average), stewed, without addition of fat, without addition of salt",mushrooms
+foodrec22,Popcorn salted,popcorn
+foodrec22,Margarine,butter
+foodrec22,Smoked cooked sausage of pork and beef meat sausag,sausage
+foodrec22,"Soup, cream of vegetables",vegetable_soup
+foodrec22,Milk Chocolate with hazelnuts,chocolate_bar
+foodrec22,Soya drink (soy milk),soy_milk
+foodrec22,Chorizo,salami
+foodrec22,Kebab in pita bread,kebab
+foodrec22,"Chocolate milk, chocolate drink",chocolate_milk
+foodrec22,Corn Flakes,breakfast_cereal
+foodrec22,Sekt,champagne
+foodrec22,Mix of dried fruits and nuts,mixed_nuts
+foodrec22,Dumplings,dumplings
+foodrec22,Champagne,champagne
+foodrec22,"Soya Yaourt, yahourt, yogourt ou yoghourt",yogurt
+foodrec22,"Tea, ginger",ginger_tea
+foodrec22,Black Forest Tart,black_forest_cake
+foodrec22,"Gummi bears, fruit jellies, Jelly babies with fruit essence",gummy_candy
+foodrec22,"Cake, marble",butter_cake
+foodrec22,Bagel (without filling),bagel
+foodrec22,Italian salad dressing,salad_dressing
+foodrec22,Oat milk,milk
+foodrec22,"Tea, spice",herbal_tea
+foodrec22,"Tea, fruit",herbal_tea
+foodrec22,Buckwheat pancake,crepe
+foodrec22,"Tea, rooibos",herbal_tea
+foodrec22,Light beer,beer
