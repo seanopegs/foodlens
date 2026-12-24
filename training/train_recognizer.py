@@ -40,6 +40,7 @@ OUT = Path(os.environ.get("OUT", "/kaggle/working"))
 MODELS = {  # name -> (Hugging Face id, image size, patch size)
     "b16": ("google/siglip2-base-patch16-224", 224, 16),
     "b32": ("google/siglip2-base-patch32-256", 256, 32),
+    "cnn": ("EfficientNet-B0, ImageNet weights", 224, 0),   # the network of E4 to E6, to see what the new encoder adds
 }
 # photos of these sources are never trained on, they test how well the model works elsewhere
 TEST_ONLY = ("indofood25", "worldcuisines")
@@ -197,11 +198,29 @@ class Recognizer(nn.Module):
         return self.log_scale.exp() * self.vit(x) @ F.normalize(self.foods, dim=-1).T
 
 
+class CNN(nn.Module):
+    """EfficientNet-B0 in the place of the image encoder. It does not know any food name, so it starts with random vectors."""
+
+    def __init__(self):
+        from torchvision.models import efficientnet_b0
+        super().__init__()
+        net = efficientnet_b0(weights="IMAGENET1K_V1")
+        self.features, self.pool = net.features, net.avgpool
+        self.register_buffer("mean", torch.tensor([0.485, 0.456, 0.406])[:, None, None])
+        self.register_buffer("std", torch.tensor([0.229, 0.224, 0.225])[:, None, None])
+
+    def forward(self, x: torch.Tensor) -> torch.Tensor:
+        x = self.pool(self.features(((x + 1) / 2 - self.mean) / self.std)).flatten(1)
+        return F.normalize(F.dropout(x, 0.2, self.training), dim=-1)
+
+
 def pretrained(name: str, language: str, dev: torch.device, drop: float = 0.0) -> Recognizer:
     from huggingface_hub import hf_hub_download
     from safetensors.torch import load_file
 
     repo, size, patch = MODELS[name]
+    if name == "cnn":
+        return Recognizer(CNN(), F.normalize(torch.randn(len(food_list()), 1280, generator=torch.Generator().manual_seed(SEED)), dim=-1))
     vit = FoodViT(drop=drop, image_size=size, patch=patch)
     vit.load_state_dict(siglip_to_foodvit(load_file(hf_hub_download(repo, "model.safetensors"))))
     cache = OUT / f"text_{name}_{language}.pt"
@@ -292,6 +311,8 @@ def layer(name: str) -> int:
     """Depth of a weight, 0 = closest to the pixels. Early layers get a smaller learning rate."""
     if m := re.search(r"blocks\.(\d+)\.", name):
         return int(m.group(1)) + 1
+    if m := re.search(r"features\.(\d+)\.", name):         # EfficientNet has 9 stages
+        return int(m.group(1)) + 5
     return 0 if ("patches" in name or "position" in name) else 13
 
 
@@ -400,7 +421,7 @@ def evaluate(a) -> None:
     mix = lambda w: {k: (1 - w) * zero[k] + w * tuned[k] for k in zero}
     va = sample(d[d.split == "val"], 25)
     report = {"model": MODELS[a.model][0], "val_photos": len(va), "sweep": []}
-    for w in (0.0, 0.3, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0):
+    for w in (1.0,) if a.model == "cnn" else (0.0, 0.3, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0):     # nothing to mix in a CNN without names
         model.load_state_dict(mix(w))
         s = score(run(model, va, size, dev, a.workers)[0], va.y.values, kcal)
         report["sweep"].append({"weight": w, **s})
@@ -426,9 +447,12 @@ def evaluate(a) -> None:
     te = d[d.split == "test"].reset_index(drop=True)
     f101 = sorted(te[te.source == "food101"].y.unique())
     only = torch.full((len(foods),), -1e4, device=dev)
-    only[torch.tensor(f101)] = 0
-    small = to_int8(mix(best))
-    states = {"pretrained": mix(0.0), "finetuned": mix(1.0), "mixed": mix(best), "mixed_int8": from_int8(small)}
+    only[torch.tensor(f101, dtype=torch.long)] = 0
+    if a.model == "cnn":
+        states = {"finetuned": mix(1.0)}
+    else:
+        small = to_int8(mix(best))
+        states = {"pretrained": mix(0.0), "finetuned": mix(1.0), "mixed": mix(best), "mixed_int8": from_int8(small)}
     report["test"] = {}
     for name, state in states.items():
         model.load_state_dict(state)
@@ -436,17 +460,20 @@ def evaluate(a) -> None:
         r = {s: score(ids[g.index], g.y.values, kcal) for s, g in te.groupby("source")}
         r["all"] = score(ids, te.y.values, kcal)
         g = te[te.source == "food101"]
-        r["food101_known_list"] = score(run(lambda x: model(x) + only, g.reset_index(drop=True), size, dev, a.workers)[0], g.y.values)
+        if len(g):
+            r["food101_known_list"] = score(run(lambda x: model(x) + only, g.reset_index(drop=True), size, dev, a.workers)[0], g.y.values)
         none = len(foods) - 1  # food that is taken for something else
         r["food_called_not_food_percent"] = round(float((ids[te.y.values != none, 0] == none).mean() * 100), 2)
         report["test"][name] = r
         print(name, json.dumps({k: (v["top1"], v["top3"]) if isinstance(v, dict) else v for k, v in r.items()}), flush=True)
-        if name == "mixed_int8":
+        if name == list(states)[-1]:
             out = te[["source", "key", "label"]].copy()
             for k in range(3):
                 out[f"guess{k + 1}"], out[f"p{k + 1}"] = [foods[j]["label"] for j in ids[:, k]], probs[:, k].round(4)
             out.to_csv(OUT / f"e7_{a.model}_predictions.csv", index=False)
     json.dump(report, open(OUT / f"e7_{a.model}_metrics.json", "w"), indent=1)
+    if a.model == "cnn":        # only a comparison, the app does not use it
+        return
 
     parts = export(small, a.model, a.model, temperature=float(t), mix=best)
     print("saved", parts, "parts;", "mix", best, "temperature", round(float(t), 3), "calibration error", round(report["calibration_error"], 3))

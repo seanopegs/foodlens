@@ -2,9 +2,11 @@
 
     python training/evaluate_app.py look --checkpoints checkpoints     # GPU: run the networks on every photo
     python training/evaluate_app.py score                              # CPU: choose the settings and report
+    python training/evaluate_app.py robust --checkpoints checkpoints   # GPU: the recogniser on damaged photos
 
 `look` saves what the networks say about the validation and test photos. `score` chooses the settings
-of foodlens/pipeline.py on the validation photos only and then measures the test photos.
+of foodlens/pipeline.py on the validation photos only and then measures the test photos. `robust` repeats
+the test that E1 to E6 went through in the notebook.
 
 No test photo was used for training:
 
@@ -20,14 +22,11 @@ import collections
 import csv
 import gzip
 import io
-import itertools
 import json
-import math
 import os
 import pickle
 import random
 import re
-import statistics
 import sys
 import tarfile
 import time
@@ -43,7 +42,7 @@ from PIL import Image, ImageFile, ImageOps
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent)]
 from foodlens.foods import load_foods                                                   # noqa: E402
-from foodlens.pipeline import FoodLens, Item, Seen, Settings, area, overlap             # noqa: E402
+from foodlens.pipeline import FoodLens, Seen, Settings, area, overlap                   # noqa: E402
 from foodlens.portion import PortionRegressor                                           # noqa: E402
 from foodlens.recognizer import FoodRecognizer                                          # noqa: E402
 from prepare_photos import FOLDERS, IMAGES, find, fraction, outline_box, plain          # noqa: E402
@@ -359,11 +358,25 @@ def score(args) -> None:
                     if value > top + 1e-4:
                         top, best = value, s
             print(name, "->", getattr(best, name), round(top, 4), flush=True)
-    report = {"settings": asdict(best), "validation_score": top, "search": history, "ms_per_photo": data["ms_per_photo"], "test": {}, "validation": {}}
+
+    # how far may the portion model move the usual serving? Chosen on phone photos, which is what people upload
+    error = lambda s, split: {g: {u: x[u]["mae_percent"] for u in ("grams", "kcal")} for g in ("phone", "rig") if groups.get((g, split)) for x in [run(s, g, split)]}
+    sizes = []
+    for portion in (0.0, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 1.0):
+        for scale in (1.0, 1.5, 2.0, 2.5, 3.0) if portion else (1.0,):
+            sizes.append({"portion": portion, "scale": scale, **error(replace(best, portion=portion, scale=scale), "val")})
+    if groups.get(("phone", "val")) and not args.keep:
+        r = min(sizes, key=lambda r: r["phone"]["grams"])
+        best = replace(best, portion=r["portion"], scale=r["scale"])
+        print("weight rule:", r, flush=True)
+    rules_of_size = {"usual serving": replace(best, portion=0.0), "portion model": replace(best, portion=1.0, scale=1.0), "both": best}
+
+    report = {"settings": asdict(best), "validation_score": top, "search": history, "size_search": sizes,
+              "size_rules": {n: error(s, "test") for n, s in rules_of_size.items()}, "ms_per_photo": data["ms_per_photo"], "test": {}, "validation": {}}
     for (g, s), photos in sorted(groups.items()):
         report["test" if s == "test" else "validation"][g] = run(best, g, s)
     json.dump(report, open(OUT / args.report, "w"), indent=1)
-    print(json.dumps({k: v for k, v in report.items() if k != "search"}, indent=1))
+    print(json.dumps({k: v for k, v in report.items() if not k.endswith("search")}, indent=1))
 
     rules.settings = best
     with open(OUT / Path(args.report).with_suffix(".csv"), "w", newline="", encoding="utf-8") as f:
@@ -379,9 +392,31 @@ def score(args) -> None:
                             round(sum(foods[it.label].nutrition(it.grams)["kcal"] for it in items))])
 
 
+# --- the recogniser on damaged photos -----------------------------------------------------
+
+def robust(args) -> None:
+    """The same 5,050 Food-101 photos with the same damage as in the notebook, so that E7 can be compared with E1 to E6."""
+    from datasets import load_dataset
+    from foodlens.engine import measure_inference_ms
+    from foodlens.robustness import HFSamples, accuracy_by_condition
+    rec, photos = FoodRecognizer(args.checkpoints, device=args.device), load_dataset("ethz/food101", split="validation")
+    label = {plain(r["class"]): r["label"] for r in csv.DictReader(open(HERE / "class_map.csv", encoding="utf-8")) if r["source"] == "food101"}
+    dishes = [rec.labels.index(label[plain(n)]) for n in photos.features["label"].names]
+    order = dishes + sorted(set(range(len(rec.foods))) - set(dishes))
+    scores = lambda x: rec.scale * rec.vit(x) @ rec.foods.T
+    models = {"chooses from the 101 dishes": lambda x: scores(x)[:, dishes], "chooses from all foods": lambda x: scores(x)[:, order]}
+    result = accuracy_by_condition(models, HFSamples(photos, 50), rec._tensor, rec.device)
+    cost = {"parameters (M)": (sum(p.numel() for p in rec.vit.parameters()) + rec.foods.numel()) / 1e6,
+            "size on disk (MB)": sum(f.stat().st_size for f in Path(args.checkpoints).glob("recognizer_*.pt")) / 2**20,
+            "GPU time per photo (ms)": measure_inference_ms(rec.vit, rec.device, rec.size)}
+    cost["CPU time per photo (ms)"] = measure_inference_ms(rec.vit.cpu(), torch.device("cpu"), rec.size)
+    json.dump({"accuracy": result, "cost": cost}, open(OUT / args.report.replace("app_metrics", "robustness_e7"), "w"), indent=1)
+    print(json.dumps({"accuracy": result, "cost": cost}, indent=1))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("step", choices=("look", "score"))
+    ap.add_argument("step", choices=("look", "score", "robust"))
     ap.add_argument("--checkpoints", default=str(HERE.parent / "checkpoints"))
     ap.add_argument("--device")
     ap.add_argument("--groups", nargs="*")
@@ -391,7 +426,7 @@ def main() -> None:
     ap.add_argument("--portion", default="e8b", help="which weight model to use")
     ap.add_argument("--keep", action="store_true", help="use the settings of the app, do not search")
     args = ap.parse_args()
-    look(args) if args.step == "look" else score(args)
+    {"look": look, "score": score, "robust": robust}[args.step](args)
 
 
 if __name__ == "__main__":
