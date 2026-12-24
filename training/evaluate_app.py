@@ -405,7 +405,7 @@ def robust(args) -> None:
     order = dishes + sorted(set(range(len(rec.foods))) - set(dishes))
     scores = lambda x: rec.scale * rec.vit(x) @ rec.foods.T
     models = {"chooses from the 101 dishes": lambda x: scores(x)[:, dishes], "chooses from all foods": lambda x: scores(x)[:, order]}
-    result = accuracy_by_condition(models, HFSamples(photos, 50), rec._tensor, rec.device)
+    result = accuracy_by_condition(models, HFSamples(photos, args.limit or 50), rec._tensor, rec.device)
     cost = {"parameters (M)": (sum(p.numel() for p in rec.vit.parameters()) + rec.foods.numel()) / 1e6,
             "size on disk (MB)": sum(f.stat().st_size for f in Path(args.checkpoints).glob("recognizer_*.pt")) / 2**20,
             "GPU time per photo (ms)": measure_inference_ms(rec.vit, rec.device, rec.size)}
@@ -420,7 +420,7 @@ def main() -> None:
     ap.add_argument("--checkpoints", default=str(HERE.parent / "checkpoints"))
     ap.add_argument("--device")
     ap.add_argument("--groups", nargs="*")
-    ap.add_argument("--limit", type=int, help="photos per group, for a quick test")
+    ap.add_argument("--limit", type=int, help="photos per group (robust: per dish), for a quick test")
     ap.add_argument("--seen", default="app_seen.pkl.gz")
     ap.add_argument("--report", default="app_metrics.json")
     ap.add_argument("--portion", default="e8b", help="which weight model to use")
