@@ -27,6 +27,7 @@ class Settings:
     """Chosen on validation photos with training/evaluate_app.py."""
     detect: float = 0.25        # smallest detector score that counts as food
     tiny: float = 0.004         # boxes smaller than this share of the photo are ignored
+    nothing: float = 0.5        # a box shows no food when the recogniser is this sure of it
     one_dish: float = 0.75      # the photo as a whole is one dish when the recogniser is this sure
     inside: float = 0.8         # a box is part of another one when this share of it lies inside
     most: int = 10              # never list more items than this
@@ -43,6 +44,16 @@ class Item:
     @property
     def label(self) -> str:
         return self.guesses[0][0]
+
+
+@dataclass
+class Seen:
+    """What the three networks say about one photo, before any rule is applied."""
+    boxes: list[Box]
+    scores: list[float]                     # how sure the detector is of every box
+    foods: torch.Tensor                     # probability of every food: the whole photo first, then the boxes
+    nothing: torch.Tensor                   # probability that there is no food, in the same order
+    grams: float | None                     # weight of everything on the photo
 
 
 def area(b: Box) -> float:
@@ -82,28 +93,34 @@ class FoodLens:
         self.portion = PortionRegressor(str(folder / "portion_e8.pt"), device)
 
     def analyze(self, photo: Image.Image) -> list[Item]:
+        return self.decide(self.look(photo))
+
+    def look(self, photo: Image.Image) -> Seen:
+        """Run the three networks."""
         photo = photo.convert("RGB")
-        boxes, crops = self.find(photo)
-        if not boxes:
+        w, h = photo.size
+        found = [d for d in self.detector.detect_and_crop(photo) if d.label != "dish"]      # "dish" = nothing found
+        found = sorted(found, key=lambda d: -d.confidence)[:2 * self.settings.most]
+        foods, nothing = self.recognizer.probabilities([photo, *(d.image for d in found)])
+        return Seen([(d.bbox[0] / w, d.bbox[1] / h, d.bbox[2] / w, d.bbox[3] / h) for d in found],
+                    [d.confidence for d in found], foods, nothing,
+                    self.portion.predict_grams(photo) if self.portion.model is not None else None)
+
+    def decide(self, seen: Seen) -> list[Item]:
+        """Turn the answers of the networks into the list that the user sees."""
+        s = self.settings
+        keep = [i for i, b in enumerate(seen.boxes)
+                if seen.scores[i] >= s.detect and area(b) >= s.tiny and seen.nothing[i + 1] < s.nothing]
+        if keep:
+            items = self.name([seen.boxes[i] for i in keep], seen.foods[0], seen.foods[[i + 1 for i in keep]])
+        elif seen.nothing[0] < s.nothing:           # a close-up: food, but no border to draw a box around
+            items = [Item(self.recognizer.top(seen.foods[0]), boxes=[(0.0, 0.0, 1.0, 1.0)])]
+        else:
             return []
-        rows = self.recognizer.probabilities([photo, *crops])
-        items = self.name(boxes, rows[0], rows[1:])
-        self.weigh(photo, items)
+        self.weigh(items, seen.grams)
         return items
 
-    # 1. where is the food?
-    def find(self, photo: Image.Image) -> tuple[list[Box], list[Image.Image]]:
-        w, h = photo.size
-        boxes, crops = [], []
-        found = [d for d in self.detector.detect_and_crop(photo) if d.label != "dish"]      # "dish" = nothing found
-        for d in sorted(found, key=lambda d: -d.confidence):
-            box = (d.bbox[0] / w, d.bbox[1] / h, d.bbox[2] / w, d.bbox[3] / h)
-            if area(box) >= self.settings.tiny and len(boxes) < 2 * self.settings.most:
-                boxes.append(box)
-                crops.append(d.image)
-        return boxes, crops
-
-    # 2. what is it?
+    # what is it?
     def name(self, boxes: list[Box], whole: torch.Tensor, rows: torch.Tensor) -> list[Item]:
         s, top = self.settings, self.recognizer.top
         label, sure = top(whole, 1)[0]
@@ -132,15 +149,14 @@ class FoodLens:
             it.box = around(it.boxes)
         return items[:s.most]
 
-    # 3. how much is it?
-    def weigh(self, photo: Image.Image, items: list[Item]) -> None:
+    # how much is it?
+    def weigh(self, items: list[Item], total: float | None) -> None:
         for it in items:
             food, n = self.foods[it.label], len(it.boxes)
             it.grams = food.grams * (max(n / pieces(food), 0.5) if n > 1 else 1)
         solid = [it for it in items if self.foods[it.label].kind != "drink"]
-        if solid and self.portion.model is not None and self.settings.portion > 0:
-            usual = sum(it.grams for it in solid)
-            size = self.portion.predict_grams(photo) / usual
+        if solid and total and self.settings.portion > 0:
+            size = total / sum(it.grams for it in solid)
             factor = min(2.5, max(0.4, math.exp(self.settings.portion * math.log(size))))
             for it in solid:
                 it.grams *= factor

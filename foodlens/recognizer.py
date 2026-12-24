@@ -38,7 +38,7 @@ class FoodRecognizer:
             raise FileNotFoundError(f"{len(parts)} of {meta['parts']} recogniser files found in {folder}")
         weights = unpack(weights)
         self.device = torch.device(device or ("cuda" if torch.cuda.is_available() else "cpu"))
-        self.labels: list[str] = meta["labels"]
+        self.labels: list[str] = [x for x in meta["labels"] if x != "not_food"]      # "not_food" is the last one
         self.size: int = meta["image_size"]
         self.scale = weights.pop("log_scale").exp().item() / meta["temperature"]
         self.foods = F.normalize(weights.pop("foods"), dim=-1).to(self.device)
@@ -51,14 +51,16 @@ class FoodRecognizer:
         return torch.from_numpy(np.asarray(x, dtype=np.float32) / 127.5 - 1).permute(2, 0, 1)
 
     @torch.inference_mode()
-    def probabilities(self, images: list[Image.Image]) -> torch.Tensor:
-        """One row per photo, one column per food."""
+    def probabilities(self, images: list[Image.Image]) -> tuple[torch.Tensor, torch.Tensor]:
+        """Probability of every food (one row per photo), and that the photo shows no food at all."""
         x = torch.stack([self._tensor(im) for im in images]).to(self.device)
-        return (self.scale * self.vit(x) @ self.foods.T).softmax(-1).cpu()
+        p = (self.scale * self.vit(x) @ self.foods.T).softmax(-1).cpu()
+        foods, rest = p[:, :len(self.labels)], p[:, len(self.labels):].sum(1)
+        return foods / foods.sum(1, keepdim=True), rest
 
     def top(self, row: torch.Tensor, k: int = 3) -> list[tuple[str, float]]:
         p, i = row.topk(k)
         return [(self.labels[j], v) for j, v in zip(i.tolist(), p.tolist())]
 
     def predict(self, image: Image.Image, k: int = 3) -> list[tuple[str, float]]:
-        return self.top(self.probabilities([image])[0], k)
+        return self.top(self.probabilities([image])[0][0], k)
