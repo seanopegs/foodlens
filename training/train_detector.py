@@ -6,6 +6,7 @@ therefore merged into one. Training data:
 * Food Recognition 2022: phone photos of real meals, one box per item (sauces, herbs and seeds
   are left out, a user does not want a separate card for parsley)
 * UEC-Food256: Asian dishes, one box per dish
+* Food-5K: photos without any food, so the detector learns to stay quiet
 
 Test data: the official validation photos of Food Recognition 2022 and 10% of UEC-Food256.
 The COCO-pretrained YOLOv8n that the first version of the app used is measured on the same photos.
@@ -24,7 +25,9 @@ from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFile, ImageOps
+from PIL import Image, ImageDraw, ImageFile
+
+from prepare_photos import outline_box
 
 ImageFile.LOAD_TRUNCATED_IMAGES = True
 INPUT, OUT, DATA = Path("/kaggle/input"), Path("/kaggle/working"), Path("/tmp/detector")
@@ -57,7 +60,7 @@ def write(job):
             if x1 - x0 < 0.02 * w or y1 - y0 < 0.02 * h:
                 continue
             lines.append(f"0 {(x0 + x1) / 2 / w:.5f} {(y0 + y1) / 2 / h:.5f} {(x1 - x0) / w:.5f} {(y1 - y0) / h:.5f}")
-        if not lines:
+        if boxes and not lines:
             return None
         im.save(DATA / "images" / split / f"{name}.jpg", quality=90)
         (DATA / "labels" / split / f"{name}.txt").write_text("\n".join(lines))
@@ -74,9 +77,9 @@ def prepare(limit: int | None) -> None:
         names = {c["id"]: c.get("name_readable") or c["name"] for c in a["categories"]}
         boxes = collections.defaultdict(list)
         for x in a["annotations"]:
-            if not SKIP.search(names[x["category_id"]]):
-                bx, by, bw, bh = x["bbox"]
-                boxes[x["image_id"]].append((bx, by, bx + bw, by + bh))
+            box = None if SKIP.search(names[x["category_id"]]) else outline_box(x)
+            if box:
+                boxes[x["image_id"]].append(box)
         for i in a["images"]:
             if boxes[i["id"]]:
                 s = "val" if split == "train" and fraction(f"fr22/{part[7:12]}/{i['id']}") < 0.02 else split
@@ -93,6 +96,9 @@ def prepare(limit: int | None) -> None:
     for i, b in boxes.items():
         u = fraction(f"uec/{i}")
         jobs.append((str(where[i]), b, "test_dishes" if u < 0.10 else "val" if u < 0.12 else "train", f"uec_{i}"))
+    for f in find("food5k-image-dataset").rglob("non_food/*.jpg"):       # same split as in prepare_photos.py
+        if fraction(f"food5k/non_food/{f.name}") >= 0.20:
+            jobs.append((str(f), [], "train", f"none_{f.parent.parent.name}_{f.stem}"))
     if limit:
         random.Random(0).shuffle(jobs)
         jobs = jobs[:limit]

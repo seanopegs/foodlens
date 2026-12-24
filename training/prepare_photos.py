@@ -52,6 +52,19 @@ def find(slug: str) -> Path | None:
     return next((p for p in [INPUT / slug, *INPUT.glob(f"datasets/*/{slug}"), *INPUT.glob(f"*/{slug}")] if p.exists()), None)
 
 
+def outline_box(annotation: dict):
+    """Left, top, right, bottom of a Food Recognition 2022 item, taken from the outline around it.
+
+    The "bbox" field of that dataset must not be used: it agrees with the outline for only one of
+    the 1,830 items in the validation photos.
+    """
+    points = [np.asarray(p, float).reshape(-1, 2) for p in annotation["segmentation"] if len(p) >= 6]
+    if not points:
+        return None
+    points = np.concatenate(points)
+    return (*points.min(0).tolist(), *points.max(0).tolist())
+
+
 def pack(raw, box=None):
     """bytes or path -> (jpeg bytes, 64-bit difference hash) of the resized photo."""
     im = Image.open(io.BytesIO(raw) if isinstance(raw, bytes) else raw)
@@ -121,7 +134,7 @@ def chunks(seq, n):
 
 
 def main(hub: bool = True) -> None:
-    """Pack the photo folders attached to the notebook, and with hub=True also the other sources."""
+    """Pack the datasets attached to the notebook, and with hub=True also those from Hugging Face."""
     start = time.time()
     log = lambda *a: print(f"[{(time.time() - start) / 60:5.1f} min]", *a, flush=True)
     print("free disk (GB):", {str(p): round(shutil.disk_usage(p).free / 1e9) for p in (TMP.parent, OUT)}, "cpus", os.cpu_count())
@@ -148,29 +161,35 @@ def main(hub: bool = True) -> None:
         jobs += [(f"{short}_{slug[:4]}_{i}", "files", c) for i, c in enumerate(chunks(files, 2))]
         log(slug, len(files), "photos,", len(total), "labels; classes without a match:", sorted(set(maps[short]) - {f[3] for f in files})[:12])
 
+    jobs += dish_boxes(maps, log) + item_boxes(maps, log)
     if hub:
-        jobs += boxes(maps, log) + hub_sets(maps, log)
+        jobs += hub_sets(maps, log)
     finish(jobs, log)
 
 
-def boxes(maps, log) -> list:
-    """The two sources with a box per food."""
-    jobs = []
-    # 2. UEC-Food256: photos with a box per dish
-    root = next(find("uecfood256").rglob("category.txt")).parent
-    files = []
+def dish_boxes(maps, log) -> list:
+    """2. UEC-Food256: photos with a box per dish."""
+    if find("uecfood256") is None:
+        return []
+    root, files = next(find("uecfood256").rglob("category.txt")).parent, []
     for c, label in maps["uec256"].items():
         for line in open(root / c / "bb_info.txt").read().splitlines()[1:]:
             i, x0, y0, x1, y1 = line.split()
             box = tuple(map(int, (x0, y0, x1, y1)))
             if min(box[2] - box[0], box[3] - box[1]) >= MIN_CROP:
                 files.append((str(root / c / f"{i}.jpg"), label, "uec256", c, None, f"uec/{i}", box))
-    jobs += [(f"uec_{i}", "files", c) for i, c in enumerate(chunks(files, 4))]
     log("uec256", len(files), "crops")
+    return [(f"uec_{i}", "files", c) for i, c in enumerate(chunks(files, 4))]
 
-    # 3. Food Recognition 2022: phone photos of real meals with a box per item. The official
-    #    validation photos are the test set.
-    root = find("food-recognition-2022-dataset")
+
+def item_boxes(maps, log) -> list:
+    """3. Food Recognition 2022: phone photos of real meals with an outline around every item.
+
+    The official validation photos are the test set.
+    """
+    root, jobs = find("food-recognition-2022-dataset"), []
+    if root is None:
+        return []
     for part, split in (("public_training_set_release_2.0", None), ("public_validation_set_2.0", "test")):
         a = json.load(open(root / part / "annotations.json", encoding="utf-8", errors="replace"))
         names = {c["id"]: plain(c.get("name_readable") or c["name"]) for c in a["categories"]}
@@ -178,11 +197,11 @@ def boxes(maps, log) -> list:
         files = []
         for x in a["annotations"]:
             label = maps["foodrec22"].get(names[x["category_id"]])
-            bx, by, bw, bh = x["bbox"]
-            if label and min(bw, bh) >= MIN_CROP:
+            box = outline_box(x) if label else None
+            if box and min(box[2] - box[0], box[3] - box[1]) >= MIN_CROP:
                 key = f"fr22/{part[7:12]}/{x['image_id']}"
                 s = split or ("val" if fraction(key) < 0.05 else "train")
-                files.append((str(root / part / "images" / photo[x["image_id"]]), label, "foodrec22", names[x["category_id"]], s, key, (bx, by, bx + bw, by + bh)))
+                files.append((str(root / part / "images" / photo[x["image_id"]]), label, "foodrec22", names[x["category_id"]], s, key, box))
         jobs += [(f"fr22_{part[7:10]}_{i}", "files", c) for i, c in enumerate(chunks(files, 6))]
         log("foodrec22", part, len(files), "crops; categories without a match:", sorted(set(maps["foodrec22"]) - set(names.values()))[:9])
     return jobs
@@ -299,4 +318,4 @@ def finish(jobs, log) -> None:
 
 
 if __name__ == "__main__":
-    main(hub="--folders-only" not in sys.argv)
+    main(hub="--no-hub" not in sys.argv)
