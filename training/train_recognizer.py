@@ -440,9 +440,16 @@ def evaluate(a) -> None:
             out.to_csv(OUT / f"e7_{a.model}_predictions.csv", index=False)
     json.dump(report, open(OUT / f"e7_{a.model}_metrics.json", "w"), indent=1)
 
-    meta = {"labels": [f["label"] for f in foods], "image_size": size, "patch": MODELS[a.model][2], "temperature": float(t), "base": MODELS[a.model][0], "mix": best}
-    items, parts, room = list(small.items()), [{}], 45e6
-    for k, v in items:  # parts below 50 MB, so that Git can hold them
+    parts = export(small, a.model, a.model, temperature=float(t), mix=best)
+    print("saved", parts, "parts;", "mix", best, "temperature", round(float(t), 3), "calibration error", round(report["calibration_error"], 3))
+
+
+def export(small: dict, model: str, name: str, **extra) -> int:
+    """Save the model for the app, in parts below 50 MB so that Git can hold them."""
+    repo, size, patch = MODELS[model]
+    meta = {"labels": [f["label"] for f in food_list()], "image_size": size, "patch": patch, "base": repo, **extra}
+    parts, room = [{}], 45e6
+    for k, v in small.items():
         n = sum(x.numel() * x.element_size() for x in (v.values() if isinstance(v, dict) else [v]))
         if room < n:
             parts.append({})
@@ -450,8 +457,8 @@ def evaluate(a) -> None:
         parts[-1][k] = v
         room -= n
     for i, part in enumerate(parts):
-        torch.save({"meta": {**meta, "parts": len(parts)}, "weights": part}, OUT / f"recognizer_{a.model}_{i + 1}.pt")
-    print("saved", len(parts), "parts;", "mix", best, "temperature", round(float(t), 3), "calibration error", round(report["calibration_error"], 3))
+        torch.save({"meta": {**meta, "parts": len(parts)}, "weights": part}, OUT / f"recognizer_{name}_{i + 1}.pt")
+    return len(parts)
 
 
 if __name__ == "__main__":

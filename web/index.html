@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FoodLens</title>
+<meta name="description" content="Take a photo of a meal and see its calories and nutrition.">
+<meta name="theme-color" content="#ffd21a">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-view="start">
+
+<header class="top">
+  <button class="brand" id="home" type="button">foodlens</button>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-lang="id">ID</button>
+    <button type="button" data-lang="en">EN</button>
+  </div>
+</header>
+
+<main>
+  <section class="start" id="start">
+    <div class="pitch">
+      <h1 data-t="headline"></h1>
+      <p class="lead" data-t="lead"></p>
+      <div class="actions">
+        <button class="primary" id="choose" type="button" data-t="choose"></button>
+        <button class="secondary" id="camera" type="button" data-t="camera"></button>
+      </div>
+      <p class="hint" data-t="hint"></p>
+    </div>
+    <div class="samples">
+      <p data-t="samples"></p>
+      <ul id="samples"></ul>
+    </div>
+  </section>
+
+  <section class="result" id="result" hidden>
+    <figure class="photo" id="photo">
+      <canvas id="canvas"></canvas>
+      <div class="boxes" id="boxes"></div>
+    </figure>
+
+    <article class="label" id="label" aria-live="polite">
+      <h2 data-t="facts"></h2>
+      <p class="looking" role="status" data-t="looking"></p>
+      <p class="serving"><span id="count"></span><span id="weight"></span></p>
+      <div class="rule thick"></div>
+      <p class="calories"><span data-t="calories"></span><output id="kcal"></output></p>
+      <div class="rule medium"></div>
+      <p class="empty" id="empty" hidden><b data-t="emptyTitle"></b> <span data-t="emptyText"></span></p>
+      <ol class="items" id="items"></ol>
+      <button class="add" id="add" type="button" data-t="add"></button>
+      <div class="rule thick"></div>
+      <table class="facts">
+        <thead><tr><td></td><td></td><th scope="col" data-t="daily"></th></tr></thead>
+        <tbody id="facts"></tbody>
+      </table>
+      <p class="foot" id="foot"></p>
+    </article>
+
+    <button class="secondary again" id="again" type="button" data-t="again"></button>
+  </section>
+</main>
+
+<dialog id="picker" aria-labelledby="pickerTitle">
+  <form method="dialog" class="picker">
+    <header>
+      <canvas id="thumb" width="144" height="144"></canvas>
+      <h2 id="pickerTitle"></h2>
+      <button class="close" value="close" formnovalidate aria-label="Close">&times;</button>
+    </header>
+    <input id="search" type="search" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="choices">
+    <ul id="choices" role="listbox"></ul>
+  </form>
+</dialog>
+
+<div class="drop" id="drop" aria-hidden="true"><span data-t="drop"></span></div>
+<p class="toast" id="toast" role="alert"></p>
+<input type="file" id="file" accept="image/*" hidden>
+<input type="file" id="shot" accept="image/*" capture="environment" hidden>
+
+<script src="text.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
