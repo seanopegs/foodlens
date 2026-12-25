@@ -314,6 +314,13 @@ def several(photos, answers) -> dict:
             "f1": 2 * precision * recall / max(1e-9, precision + recall)}
 
 
+def by_day(photos, pk, k) -> dict:
+    """Calories of everything that one person ate on one day."""
+    days = sorted({p["day"] for p in photos})
+    total = lambda v: np.array([sum(a for a, p in zip(v, photos) if p["day"] == d) for d in days])
+    return {"days": len(days), "people": len({d.split()[0] for d in days}), **errors(total(pk), total(k))}
+
+
 def weights(photos, answers, foods) -> dict:
     """Weight and calories of everything on the photo."""
     g, k = np.array([p["grams"] for p in photos]), np.array([p["kcal"] for p in photos])
@@ -322,10 +329,9 @@ def weights(photos, answers, foods) -> dict:
     r = {"photos": len(photos), "grams": errors(pg, g), "kcal": errors(pk, k)}
     x, y = 100 * pk / np.maximum(pg, 1), 100 * k / g        # calories per 100 g: was the right kind of food named?
     r["same_calories_per_100_g"] = float((abs(x - y) <= np.maximum(0.2 * y, 10)).mean())
-    if photos[0].get("day"):                                # everything that one person ate on one day
-        days = sorted({p["day"] for p in photos})
-        total = lambda v: np.array([sum(a for a, p in zip(v, photos) if p["day"] == d) for d in days])
-        r["day_kcal"] = {"days": len(days), "people": len({d.split()[0] for d in days}), **errors(total(pk), total(k))}
+    r["kcal_if_names_were_right"], r["kcal_if_weight_were_right"] = errors(pg * y / 100, k), errors(g * x / 100, k)
+    if photos[0].get("day"):
+        r["day_kcal"] = by_day(photos, pk, k)
     return r
 
 
@@ -379,9 +385,10 @@ def score(args) -> None:
                         top, best = value, s
             print(name, "->", getattr(best, name), round(top, 4), flush=True)
 
-    # Which weight model, and how far may it move the usual serving? Chosen on phone photos, which is what people upload
-    rules.settings = best
-    weighed = {(g, s): [(p, rules.decide(p["seen"])) for p in groups[g, s]] for g in ("diary", "phone", "rig") for s in ("val", "test") if groups.get((g, s))}
+    # Photos with a known weight
+    def weigh(settings: Settings) -> dict:
+        rules.settings = settings
+        return {(g, s): [(p, rules.decide(p["seen"])) for p in groups[g, s]] for g in ("diary", "phone", "rig") for s in ("val", "test") if groups.get((g, s))}
 
     def error(settings: Settings, model: str, split: str) -> dict:
         rules.settings, out = settings, {}
@@ -393,29 +400,61 @@ def score(args) -> None:
                 out[g] = {u: r[u]["mae_percent"] for u in ("grams", "kcal")}
         return out
 
+    def calories(settings: Settings, model: str) -> tuple[float, dict]:
+        """Error of the calories, the number that people read, on phone photos, which is what they upload"""
+        r = error(settings, model, "val")
+        return sum(r[g]["kcal"] for g in phones) / len(phones), r
+
+    def sizes_of(settings: Settings, models: list[str]) -> list[dict]:
+        """How far may the weight model move the usual serving?"""
+        out = []
+        for model in models:
+            for portion in (0.0, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0):
+                for scale in (1.0, 1.25, 1.5, 2.0, 2.5, 3.0) if portion else (1.0,):
+                    for drinks in (False, True):
+                        mean, r = calories(replace(settings, portion=portion, scale=scale, drinks=drinks), model)
+                        out.append({"model": model, "portion": portion, "scale": scale, "drinks": drinks, **r, "mean": mean})
+        return out
+
+    weighed = weigh(best)
     phones = [g for g in ("diary", "phone") if (g, "val") in weighed]
     models = [args.portion] if args.portion else sorted({m for p in data["photos"] for m in p["portion"]} - {"e8"})
-    sizes = []
-    for model in models if phones else ():
-        for portion in (0.0, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0):
-            for scale in (0.8, 0.9, 1.0, 1.1, 1.25, 1.5, 2.0, 2.5, 3.0) if portion else (1.0,):
-                for drinks in (False, True):
-                    r = error(replace(best, portion=portion, scale=scale, drinks=drinks), model, "val")
-                    sizes.append({"model": model, "portion": portion, "scale": scale, "drinks": drinks, **r, "mean": sum(r[g]["grams"] for g in phones) / len(phones)})
-    rule, by_model = {"model": args.portion or "e8"}, {}
-    if sizes and not args.keep:
-        change = lambda r: replace(best, **{k: r[k] for k in ("portion", "scale", "drinks")})
-        firsts = {m: min((r for r in sizes if r["model"] == m), key=lambda r: r["mean"]) for m in models}
+    change = lambda r: replace(best, **{k: r[k] for k in ("portion", "scale", "drinks")})
+    least = lambda rows: min(rows, key=lambda r: r["mean"])
+    rule, by_model, sizes = {"model": args.portion or "e8"}, {}, []
+    if phones and not args.keep:
+        rule = least(sizes_of(best, models))
+        best = change(rule)
+        # Many detector scores give equally good names (within 0.2 points). Of these, take the one with the best calories
+        for v in choices["detect"]:
+            s = replace(best, detect=v)
+            if goodness(s)[0] >= top - 0.002:
+                weighed = weigh(s)
+                sizes.append((calories(s, rule["model"])[0], v))
+        print("detector score:", [(v, round(e, 1)) for e, v in sizes], flush=True)
+        best = replace(best, detect=min(sizes)[1])
+        weighed, top = weigh(best), goodness(best)[0]
+        sizes = sizes_of(best, models)
+        firsts = {m: least(r for r in sizes if r["model"] == m) for m in models}
         by_model = {m: {"rule": r, "test": error(change(r), m, "test")} for m, r in firsts.items()}
-        rule = min(firsts.values(), key=lambda r: r["mean"])
+        rule = least(firsts.values())
         best = change(rule)
         print("weight rule:", rule, flush=True)
     for p in data["photos"]:
         p["seen"].grams = p["portion"].get(rule["model"])
     rules_of_size = {"usual serving": replace(best, portion=0.0), "portion model": replace(best, portion=1.0, scale=1.0), "both": best}
 
+    def always_the_same(group: str) -> dict:
+        """Every photo gets the median of the validation photos."""
+        val, test = ({u: np.array([p[u] for p in groups[group, s]], dtype=float) for u in ("grams", "kcal")} for s in ("val", "test"))
+        guess = {u: np.full(len(test[u]), np.median(val[u])) for u in test}
+        photos = groups[group, "test"]
+        day = {"day_kcal": by_day(photos, guess["kcal"], test["kcal"])["mae_percent"]} if photos[0].get("day") else {}
+        return {**{u: errors(guess[u], test[u])["mae_percent"] for u in test}, **day}
+
     report = {"settings": asdict(best), "portion_model": rule["model"], "validation_score": top, "search": history, "size_search": sizes, "size_models": by_model,
-              "size_rules": {n: error(s, rule["model"], "test") for n, s in rules_of_size.items()}, "ms_per_photo": data["ms_per_photo"], "test": {}, "validation": {}}
+              "size_rules": {"always the same": {g: always_the_same(g) for g in ("diary", "phone", "rig") if (g, "test") in weighed},
+                             **{n: error(s, rule["model"], "test") for n, s in rules_of_size.items()}}, "ms_per_photo": data["ms_per_photo"], "test": {}, "validation": {}}
     for (g, s), photos in sorted(groups.items()):
         report["test" if s == "test" else "validation"][g] = run(best, g, s)
     json.dump(report, open(OUT / args.report, "w"), indent=1)
