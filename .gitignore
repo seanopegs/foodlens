@@ -8,7 +8,7 @@ venv/
 # Jupyter
 .ipynb_checkpoints/
 
-# Data, outputs and trained weights (too large for git; keep them on Drive)
+# Data, outputs and trained weights (only the models of the app are in the repository, added with git add -f)
 data/
 outputs/
 checkpoints/
