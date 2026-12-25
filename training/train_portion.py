@@ -10,8 +10,9 @@ Two versions are compared, because Nutrition5k is filmed by a fixed rig and user
 * E8b: strong zoom, rotation, perspective and colour changes, so the network has to use the
   plate and the kind of food instead of the size in pixels.
 
-Tests: the official Nutrition5k test dishes, and NutritionVerse-Real, 889 phone photos of 251
-other plates with weighed food. No training photo comes from the second set.
+Tests: the official Nutrition5k test dishes, and NutritionVerse-Real, 889 phone photos of 225
+other plates with weighed food. No training photo comes from the second set: its plates are put
+together from 45 food items that always weigh the same, so a network would learn them by heart.
 """
 from __future__ import annotations
 
