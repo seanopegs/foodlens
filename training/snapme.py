@@ -25,8 +25,9 @@ from pathlib import Path
 
 import cv2
 import numpy as np
-from PIL import Image, ImageOps
+from PIL import Image, ImageFile, ImageOps, UnidentifiedImageError
 
+ImageFile.LOAD_TRUNCATED_IMAGES = True
 cv2.setNumThreads(1)                                        # several photos are read at the same time
 URL = "https://ndownloader.figshare.com/files/44532971"        # snapme_db_09Dec2022.tar.gz, 1.9 GB
 fraction = lambda key: int(hashlib.md5(key.encode()).hexdigest()[:8], 16) / 0xFFFFFFFF
@@ -49,6 +50,14 @@ class Meal:
         return sum(f["kcal"] for f in self.foods)
 
 
+def _is_photo(path: Path) -> bool:
+    try:
+        with Image.open(path):                              # reads only the first bytes
+            return True
+    except UnidentifiedImageError:                          # 15 of the 1,478 files cannot be opened
+        return False
+
+
 def meals(folder: str | Path = "/tmp/snapme") -> list[Meal]:
     """All photos of meals before eating, without packaged food. Downloads the archive once."""
     folder = Path(folder)
@@ -58,10 +67,10 @@ def meals(folder: str | Path = "/tmp/snapme") -> list[Meal]:
         archive = folder / "snapme.tar.gz"
         subprocess.run(["curl", "-sSfL", "--retry", "5", "-o", str(archive), URL], check=True)
         with tarfile.open(archive) as t:
-            t.extractall(folder, [m for m in t if "/before_photos/" in m.name or m.name.endswith("linkfile.csv")], filter="data")
+            t.extractall(folder, filter="data")             # all of it, because photos can be links to other folders
         archive.unlink()
         table = next(folder.rglob("master_SNAPME_linkfile.csv"))
-    photos = {p.stem: p for p in table.parent.glob("before_photos/*") if not p.name.startswith("._")}
+    photos = {p.stem: p for p in table.parent.glob("before_photos/*") if not p.name.startswith("._") and _is_photo(p)}
     out: dict[str, Meal] = {}
     packaged = collections.Counter()
     with open(table, encoding="utf-8", errors="replace", newline="") as f:
