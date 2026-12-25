@@ -7,6 +7,7 @@ from __future__ import annotations
 import argparse
 import io
 import os
+import socket
 import sys
 import threading
 import webbrowser
@@ -89,6 +90,13 @@ def analyze(photo: UploadFile = File()) -> dict:
 app.mount("/", StaticFiles(directory=HERE / "web", html=True), name="web")
 
 
+def local_address() -> str:
+    """The address of this computer in the Wi-Fi."""
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        s.connect(("192.0.2.1", 9))         # sends nothing, it only chooses the network card
+        return s.getsockname()[0]
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--host", default="127.0.0.1", help="use 0.0.0.0 to open the app from a phone on the same Wi-Fi")
@@ -102,4 +110,6 @@ if __name__ == "__main__":
     app.state.address = f"http://localhost:{args.port}"
     app.state.open_browser = not args.no_browser
     print(f"Starting FoodLens at {app.state.address} (press Ctrl+C to stop)")
+    if args.host == "0.0.0.0":
+        print(f"On a phone in the same Wi-Fi: http://{local_address()}:{args.port}")
     uvicorn.run(app, host=args.host, port=args.port, log_level="warning")
