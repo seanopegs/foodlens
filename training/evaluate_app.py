@@ -8,7 +8,7 @@
 of foodlens/pipeline.py on the validation photos only and then measures the test photos. `robust` repeats
 the test that E1 to E6 went through in the notebook.
 
-No test photo was used for training:
+No test photo was used for training or for choosing settings:
 
 * one dish per photo: Food-101, Indonesian dishes from eight Kaggle datasets, WorldCuisines
 * several foods: Food Recognition 2022 (a box per item) and UEC-Food256 (a box per dish)
@@ -46,7 +46,7 @@ from foodlens.foods import load_foods                                           
 from foodlens.pipeline import FoodLens, Seen, Settings, area, overlap                   # noqa: E402
 from foodlens.portion import PortionRegressor                                           # noqa: E402
 from foodlens.recognizer import FoodRecognizer                                          # noqa: E402
-from prepare_photos import FOLDERS, IMAGES, find, fraction, outline_box, plain          # noqa: E402
+from prepare_photos import ELSEWHERE, FOLDERS, IMAGES, find, fraction, helps_to_choose, outline_box, plain    # noqa: E402
 
 ImageFile.LOAD_TRUNCATED_IMAGES = True
 OUT, TMP = Path(os.environ.get("OUT", "/kaggle/working")), Path("/tmp/app")
@@ -90,7 +90,7 @@ def indonesian(maps) -> list[Photo]:
             label = maps[short].get(plain(Path(d).name))
             for n in names if label else ():
                 key = f"{short}/{Path(d).name}/{n}"
-                u = 0.0 if short == "indofood25" else fraction(key)         # this set is only used for testing
+                u = fraction(key) if short not in ELSEWHERE else 0.15 if helps_to_choose(key) else 0.05
                 if Path(n).suffix.lower() in IMAGES and u < 0.20:
                     out.append(Photo("indonesian", "test" if u < 0.10 else "val", key, read(os.path.join(d, n)), [{"label": label}]))
     return pick(out, {"test": 25, "val": 10})
@@ -116,7 +116,7 @@ def world() -> list[Photo]:
     with tarfile.open(Path(p) / "images.tar.gz") as t:
         t.extractall(TMP / "wc_images", filter="data")
     files = {f.name: f for f in (TMP / "wc_images").rglob("*") if f.suffix.lower() in IMAGES}
-    return [Photo("world", "test", f"wc/{r['file']}", read(files[r["file"]]), [{"label": r["label"]}])
+    return [Photo("world", "val" if helps_to_choose(r["file"]) else "test", f"wc/{r['file']}", read(files[r["file"]]), [{"label": r["label"]}])
             for r in csv.DictReader(open(HERE / "worldcuisines_map.csv", encoding="utf-8")) if r["file"] in files]
 
 
@@ -358,7 +358,7 @@ def score(args) -> None:
         return weights(photos, answers, foods)
 
     def goodness(settings: Settings) -> tuple[float, dict]:
-        r = {g: run(settings, g, "val") for g in ("food101", "indonesian", "meals", "trays", "no_food") if groups.get((g, "val"))}
+        r = {g: run(settings, g, "val") for g in ("food101", "indonesian", "world", "meals", "trays", "no_food") if groups.get((g, "val"))}
         main = {g: x.get("top1", x.get("f1", x.get("stays_quiet"))) for g, x in r.items()}
         return sum(main.values()) / len(main), main
 
@@ -446,8 +446,7 @@ def robust(args) -> None:
     label = {plain(r["class"]): r["label"] for r in csv.DictReader(open(HERE / "class_map.csv", encoding="utf-8")) if r["source"] == "food101"}
     dishes = [rec.labels.index(label[plain(n)]) for n in photos.features["label"].names]
     order = dishes + sorted(set(range(len(rec.foods))) - set(dishes))
-    scores = lambda x: rec.scale * rec.vit(x) @ rec.foods.T
-    models = {"chooses from the 101 dishes": lambda x: scores(x)[:, dishes], "chooses from all foods": lambda x: scores(x)[:, order]}
+    models = {"chooses from the 101 dishes": lambda x: rec.scores(x)[:, dishes], "chooses from all foods": lambda x: rec.scores(x)[:, order]}
     result = accuracy_by_condition(models, HFSamples(photos, args.limit or 50), rec._tensor, rec.device)
     cost = {"parameters (M)": (sum(p.numel() for p in rec.vit.parameters()) + rec.foods.numel()) / 1e6,
             "size on disk (MB)": sum(f.stat().st_size for f in Path(args.checkpoints).glob("recognizer_*.pt")) / 2**20,

@@ -8,8 +8,10 @@ Steps (each is a separate call, the results are kept in the work folder):
 
     zeroshot   compare pretrained models and prompts without any training
     train      fine-tune one encoder, two GPUs:  torchrun --nproc_per_node=2 train_recognizer.py train
-    evaluate   mix the pretrained and the fine-tuned weights (WiSE-FT, Wortsman et al., 2022),
-               choose the mix on validation photos, test it, and save an 8-bit version for the app
+    evaluate   mix the pretrained and the fine-tuned weights (WiSE-FT, Wortsman et al., 2022) and take
+               back a part of the head start of foods with many photos (Menon et al., 2021). How much
+               of each is chosen on validation photos, also of collections that were never trained on.
+               Then test the result and save an 8-bit version for the app
 """
 from __future__ import annotations
 
@@ -34,6 +36,7 @@ from torch.utils.data import DataLoader, Dataset
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 from foodlens.vit import FoodViT, siglip_to_foodvit  # noqa: E402
+from prepare_photos import ELSEWHERE, helps_to_choose  # noqa: E402
 
 INPUT = Path(os.environ.get("PHOTOS", "/kaggle/input"))
 OUT = Path(os.environ.get("OUT", "/kaggle/working"))
@@ -42,8 +45,6 @@ MODELS = {  # name -> (Hugging Face id, image size, patch size)
     "b32": ("google/siglip2-base-patch32-256", 256, 32),
     "cnn": ("EfficientNet-B0, ImageNet weights", 224, 0),   # the network of E4 to E6, to see what the new encoder adds
 }
-# photos of these sources are never trained on, they test how well the model works elsewhere
-TEST_ONLY = ("indofood25", "worldcuisines")
 # one extra answer besides the foods, so that the app can say that there is nothing to eat
 NOT_FOOD = {"label": "not_food", "name_en": "", "name_id": "", "kind": "none"}
 THINGS = ("a person", "an animal", "a room", "a building", "a street", "a car", "a landscape", "a plant", "a screen",
@@ -92,7 +93,11 @@ def text_vectors(encode, foods: list[dict], language: str) -> torch.Tensor:
 # --- photos -------------------------------------------------------------------------------
 
 def load_index(dev: torch.device) -> pd.DataFrame:
-    """All packed photos with a label, without training photos that look like a test photo."""
+    """All packed photos with a label, without training photos that look like a test photo.
+
+    The split is "train", "val", "test" or "other". The last one holds the photos from elsewhere
+    that help to choose the settings.
+    """
     frames = []
     for f in sorted(INPUT.rglob("index.csv")):
         d = pd.read_csv(f, dtype=str, keep_default_na=False)
@@ -100,7 +105,8 @@ def load_index(dev: torch.device) -> pd.DataFrame:
         frames.append(d)
     d = pd.concat(frames, ignore_index=True)
     d["offset"], d["size"] = d["offset"].astype(np.int64), d["size"].astype(np.int64)
-    d.loc[d.source.isin(TEST_ONLY), "split"] = "test"
+    e = d.source.isin(ELSEWHERE)
+    d.loc[e, "split"] = ["other" if helps_to_choose(k) else "test" for k in d.loc[e, "key"]]
     wc = {r["file"]: r["label"] for r in csv.DictReader(open(HERE / "worldcuisines_map.csv", encoding="utf-8"))}
     w = d.source == "worldcuisines"
     d.loc[w, "label"] = [wc.get(Path(k).name, "") for k in d.loc[w, "key"]]
@@ -112,10 +118,10 @@ def load_index(dev: torch.device) -> pd.DataFrame:
     # differ in at most 4 bits count as the same photo; it then stays in the test set only.
     h = torch.tensor([[(int(x, 16) >> b) & 1 for b in range(64)] for x in d.dhash], dtype=torch.float32) * 2 - 1
     copy = torch.zeros(len(d), dtype=torch.bool)
-    for keep, others in (("test", ("val", "train")), ("val", ("train",))):
+    for keep, others in (("test", ("other", "val", "train")), ("other", ("val", "train")), ("val", ("train",))):
         ref = h[torch.tensor((d.split == keep).values)].to(dev)
         rows = torch.tensor(np.flatnonzero(d.split.isin(others).values))
-        for i in range(0, len(rows), 4096):
+        for i in range(0, len(rows) if len(ref) else 0, 4096):
             r = rows[i:i + 4096]
             copy[r] |= ((h[r].to(dev) @ ref.T).amax(1) >= 64 - 2 * 4).cpu()
     print("copies of test or validation photos removed:", d[copy.numpy()].groupby(["source", "split"]).size().to_dict())
@@ -193,9 +199,10 @@ class Recognizer(nn.Module):
         self.vit = vit
         self.foods = nn.Parameter(vectors.clone())
         self.log_scale = nn.Parameter(torch.tensor(math.log(100.0)))
+        self.register_buffer("bias", torch.zeros(len(vectors)))         # stays 0 in training, see `evaluate`
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        return self.log_scale.exp() * self.vit(x) @ F.normalize(self.foods, dim=-1).T
+        return self.log_scale.exp() * self.vit(x) @ F.normalize(self.foods, dim=-1).T + self.bias
 
 
 class CNN(nn.Module):
@@ -241,17 +248,33 @@ def siglip_text(repo: str, dev: torch.device):
     return encode
 
 
+def read(d, size, workers) -> torch.Tensor:
+    """All photos of d as one table of bytes, so that they are decoded only once."""
+    out, i = torch.empty((len(d), 3, size, size), dtype=torch.uint8), 0
+    for x, _ in loader(d, size, workers):
+        out[i:i + len(x)] = x
+        i += len(x)
+    return out
+
+
 @torch.no_grad()
-def run(model, d, size, dev, workers=4, topk=5, **kw):
-    """Top-k labels and probabilities for all photos in d. `model` maps a normalised batch to logits."""
-    ids, probs = [], []
-    for x, _ in loader(d, size, workers, **kw):
+def batches(f, photos: torch.Tensor, dev, batch: int = 256):
+    """f(photos), a batch at a time. The values of the pixels are scaled to -1 .. 1."""
+    for x in photos.split(batch):
         with torch.autocast("cuda", enabled=dev.type == "cuda"):
-            z = model(x.to(dev, non_blocking=True).float() / 127.5 - 1).float()
-        p, i = z.softmax(-1).topk(topk)
+            z = f(x.to(dev, non_blocking=True).float() / 127.5 - 1)
+        yield z.float()
+
+
+def run(model, photos, dev, topk=5, only=0.0, temperature=1.0):
+    """Top-k foods with their probabilities, and the top-k foods after `only` is added to the scores."""
+    ids, probs, ids_only = [], [], []
+    for z in batches(model, photos, dev):
+        p, i = (z / temperature).softmax(-1).topk(topk)
         ids.append(i.cpu())
         probs.append(p.cpu())
-    return torch.cat(ids).numpy(), torch.cat(probs).numpy()
+        ids_only.append((z + only).topk(topk).indices.cpu())
+    return torch.cat(ids).numpy(), torch.cat(probs).numpy(), torch.cat(ids_only).numpy()
 
 
 def score(ids: np.ndarray, y: np.ndarray, kcal: np.ndarray | None = None) -> dict:
@@ -331,6 +354,7 @@ def train(a) -> None:
     size = MODELS[a.model][1]
     if rank == 0:
         pretrained(a.model, a.names, dev)  # download once
+        seen = read(va, size, a.workers)
     if ddp:
         dist.barrier()
     model = pretrained(a.model, a.names, dev, drop=0.1).to(dev)
@@ -379,7 +403,7 @@ def train(a) -> None:
             total, right, seen = total + loss.item() * len(y), right + int((z.argmax(1) == y).sum()), seen + len(y)
         if rank == 0:
             model.eval()
-            ids, _ = run(model, va, size, dev, workers=a.workers)
+            ids = run(model, seen, dev)[0]
             history.append({"epoch": epoch, "train_loss": total / seen, "train_top1": right / seen * 100, **{f"val_{k}": v for k, v in score(ids, va.y.values).items() if k.startswith("top")},
                             "minutes": (time.time() - start) / 60, "scale": model.log_scale.exp().item()})
             print({k: round(v, 3) for k, v in history[-1].items()}, flush=True)
@@ -394,11 +418,15 @@ def train(a) -> None:
 # --- step 3: choose the mix, test, export ---------------------------------------------------
 
 def to_int8(state: dict) -> dict:
-    """Matrices as 8-bit integers with one scale per row, everything else as 16-bit floats."""
+    """Matrices as 8-bit integers with one scale per row, everything else as 16-bit floats.
+
+    The table of patch positions has only one row. With a single scale for all its numbers the
+    photo vectors changed a lot (cosine 0.96 instead of 0.9995), so it also stays in 16 bits.
+    """
     out = {}
     for k, v in state.items():
         v = v.float()
-        if v.ndim >= 2 and v.numel() > 100_000 and k != "foods":
+        if v.ndim >= 2 and len(v) > 1 and v.numel() > 100_000 and k != "foods":
             s = v.flatten(1).abs().amax(1).clamp(min=1e-8) / 127
             out[k] = {"int8": (v / s.view(-1, *[1] * (v.ndim - 1))).round().clamp(-127, 127).to(torch.int8), "scale": s}
         else:
@@ -417,51 +445,81 @@ def evaluate(a) -> None:
     kcal = np.array([kcal.get(f["label"], 0.0) for f in foods])
     model = pretrained(a.model, a.names, dev).to(dev).eval()
     zero = {k: v.detach().cpu().float().clone() for k, v in model.state_dict().items()}
-    tuned = {k: v.float() for k, v in torch.load(OUT / f"e7_{a.model}_finetuned.pt", map_location="cpu").items()}
+    tuned = {"bias": zero["bias"], **{k: v.float() for k, v in torch.load(OUT / f"e7_{a.model}_finetuned.pt", map_location="cpu").items()}}
     mix = lambda w: {k: (1 - w) * zero[k] + w * tuned[k] for k in zero}
-    va = sample(d[d.split == "val"], 25)
-    report = {"model": MODELS[a.model][0], "val_photos": len(va), "sweep": []}
-    for w in (1.0,) if a.model == "cnn" else (0.0, 0.3, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0):     # nothing to mix in a CNN without names
-        model.load_state_dict(mix(w))
-        s = score(run(model, va, size, dev, a.workers)[0], va.y.values, kcal)
-        report["sweep"].append({"weight": w, **s})
-        print("mix", w, s, flush=True)
-    best = max(report["sweep"], key=lambda r: r["top1_mean_over_foods"] + r["top1"])["weight"]
-    report["weight"] = best
+    count = torch.tensor(d[d.split == "train"].groupby("y").size().reindex(range(len(foods)), fill_value=0).values).float()
+
+    def food_vectors(share: float, few: float) -> torch.Tensor:
+        """Every food between the vector of its name and its trained vector. A food with few photos stays closer to its name."""
+        s = (share * count / (count + few)).nan_to_num()[:, None]
+        return F.normalize((1 - s) * F.normalize(zero["foods"], dim=-1) + s * F.normalize(tuned["foods"], dim=-1), dim=-1)
+
+    # A food with many photos was shown more often in training, so the model prefers it. The head start is
+    # the logarithm of its share of the training batches, 0 for an average food and for foods without photos
+    head_start = torch.where(count > 0, 0.5 * count.log(), torch.nan)
+    head_start = torch.nan_to_num(head_start - head_start.nanmean())
+
+    def state(encoder: float, share: float, few: float, removed: float) -> dict:
+        return {**mix(encoder), "foods": food_vectors(share, few), "bias": -removed * head_start}
+
+    # Validation photos from the same sources as the training photos, and photos from elsewhere. Both count the same
+    sets = {"known": sample(d[d.split == "val"], 25), "other": d[d.split == "other"].reset_index(drop=True)}
+    sets = {n: s for n, s in sets.items() if len(s)}
+    photos, truth = {n: read(s, size, a.workers) for n, s in sets.items()}, {n: torch.tensor(s.y.values) for n, s in sets.items()}
+    cnn, rows, vectors = a.model == "cnn", [], {}               # the CNN has no names to mix with, only the head start is left to choose
+    for encoder in (1.0,) if cnn else (0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0):
+        w = mix(encoder)
+        model.load_state_dict(w)
+        vectors[encoder] = {n: torch.cat(list(batches(model.vit, x, dev))) for n, x in photos.items()}
+        for share, few in ((1.0, 0.0),) if cnn else [(0.0, 0.0), *((s, f) for s in (0.25, 0.5, 0.75, 1.0) for f in (0.0, 20.0, 100.0, 400.0))]:
+            names_now = w["log_scale"].exp().to(dev) * food_vectors(share, few).to(dev).T
+            z = {n: v @ names_now for n, v in vectors[encoder].items()}
+            for removed in (0.0, 0.25, 0.5, 0.75, 1.0):
+                row = {"encoder": encoder, "foods": share, "few": few, "head_start_removed": removed}
+                for n in sets:
+                    y = truth[n].to(dev)
+                    hit = ((z[n] - removed * head_start.to(dev)).argmax(1) == y).float()
+                    per_food = torch.zeros(len(foods), device=dev).index_add_(0, y, hit) / torch.bincount(y, minlength=len(foods))
+                    row[n], row[n + "_mean_over_foods"] = round(hit.mean().item() * 100, 2), round(per_food.nanmean().item() * 100, 2)
+                rows.append(row)
+        print(encoder, max((r for r in rows if r["encoder"] == encoder), key=lambda r: sum(r[n] + r[n + "_mean_over_foods"] for n in sets)), flush=True)
+    best_for = lambda *names: max(rows, key=lambda r: sum(r[n] + r[n + "_mean_over_foods"] for n in names))
+    settings = lambda r: (r["encoder"], r["foods"], r["few"], r["head_start_removed"])
+    best, only_known = best_for(*sets), best_for("known") if "known" in sets else best_for(*sets)
+    print("chosen:", best, "| with photos of the known sources only:", only_known, flush=True)
+    report = {"model": MODELS[a.model][0], "val_photos": {n: len(s) for n, s in sets.items()}, "chosen": best, "chosen_on_known": only_known, "sweep": rows}
+    final = state(*settings(best))
+    scores = {n: (final["log_scale"].exp() * v.cpu() @ final["foods"].T + final["bias"]) for n, v in vectors[best["encoder"]].items()}
+    del photos, vectors
 
     # one temperature so that "80% sure" is right about 80% of the time
-    model.load_state_dict(mix(best))
-    z, y = [], torch.tensor(va.y.values)
-    with torch.no_grad(), torch.autocast("cuda", enabled=dev.type == "cuda"):
-        for x, _ in loader(va, size, a.workers):
-            z.append(model(x.to(dev).float() / 127.5 - 1).float().cpu())
-    z = torch.cat(z)
-    temps = np.exp(np.linspace(np.log(0.4), np.log(3), 41))
-    t = min(temps, key=lambda t: F.cross_entropy(z / t, y).item())
-    report["temperature"] = float(t)
-    p, i = (z / t).softmax(-1).max(-1)
-    ok, bins = (i == y).float(), torch.clamp((p * 10).long(), max=9)
-    report["reliability"] = [{"sure": p[bins == b].mean().item(), "right": ok[bins == b].mean().item(), "photos": int((bins == b).sum())} for b in range(10) if (bins == b).any()]
-    report["calibration_error"] = sum(abs(r["sure"] - r["right"]) * r["photos"] for r in report["reliability"]) / len(y)
+    temps = np.exp(np.linspace(np.log(0.1), np.log(3), 69))
+    t = float(min(temps, key=lambda t: sum(F.cross_entropy(scores[n] / t, truth[n]).item() for n in sets)))
+    report["temperature"], report["reliability"], report["calibration_error"] = t, {}, {}
+    for n in sets:
+        p, i = (scores[n] / t).softmax(-1).max(-1)
+        ok, bins = (i == truth[n]).float(), torch.clamp((p * 10).long(), max=9)
+        tenths = [{"sure": p[bins == b].mean().item(), "right": ok[bins == b].mean().item(), "photos": int((bins == b).sum())} for b in range(10) if (bins == b).any()]
+        report["reliability"][n], report["calibration_error"][n] = tenths, sum(abs(r["sure"] - r["right"]) * r["photos"] for r in tenths) / len(p)
 
     te = d[d.split == "test"].reset_index(drop=True)
     f101 = sorted(te[te.source == "food101"].y.unique())
     only = torch.full((len(foods),), -1e4, device=dev)
     only[torch.tensor(f101, dtype=torch.long)] = 0
-    if a.model == "cnn":
-        states = {"finetuned": mix(1.0)}
+    small = to_int8(final)
+    if cnn:
+        states = {"finetuned": mix(1.0), "mixed": final}
     else:
-        small = to_int8(mix(best))
-        states = {"pretrained": mix(0.0), "finetuned": mix(1.0), "mixed": mix(best), "mixed_int8": from_int8(small)}
-    report["test"] = {}
-    for name, state in states.items():
-        model.load_state_dict(state)
-        ids, probs = run(model, te, size, dev, a.workers)
+        states = {"pretrained": mix(0.0), "finetuned": mix(1.0), "chosen_on_known": state(*settings(only_known)), "mixed": final, "mixed_int8": from_int8(small)}
+    report["test"], photos = {}, read(te, size, a.workers)
+    for name, weights in states.items():
+        model.load_state_dict(weights)
+        ids, probs, ids101 = run(model, photos, dev, only=only, temperature=t if name.startswith("mixed") else 1.0)
         r = {s: score(ids[g.index], g.y.values, kcal) for s, g in te.groupby("source")}
         r["all"] = score(ids, te.y.values, kcal)
         g = te[te.source == "food101"]
         if len(g):
-            r["food101_known_list"] = score(run(lambda x: model(x) + only, g.reset_index(drop=True), size, dev, a.workers)[0], g.y.values)
+            r["food101_known_list"] = score(ids101[g.index], g.y.values)
         none = len(foods) - 1  # food that is taken for something else
         r["food_called_not_food_percent"] = round(float((ids[te.y.values != none, 0] == none).mean() * 100), 2)
         report["test"][name] = r
@@ -472,11 +530,11 @@ def evaluate(a) -> None:
                 out[f"guess{k + 1}"], out[f"p{k + 1}"] = [foods[j]["label"] for j in ids[:, k]], probs[:, k].round(4)
             out.to_csv(OUT / f"e7_{a.model}_predictions.csv", index=False)
     json.dump(report, open(OUT / f"e7_{a.model}_metrics.json", "w"), indent=1)
-    if a.model == "cnn":        # only a comparison, the app does not use it
+    if cnn:                     # only a comparison, the app does not use it
         return
 
-    parts = export(small, a.model, a.model, temperature=float(t), mix=best)
-    print("saved", parts, "parts;", "mix", best, "temperature", round(float(t), 3), "calibration error", round(report["calibration_error"], 3))
+    parts = export(small, a.model, a.model, temperature=t, mix=settings(best))
+    print("saved", parts, "parts; temperature", round(t, 3), "calibration error", report["calibration_error"])
 
 
 def export(small: dict, model: str, name: str, **extra) -> int:

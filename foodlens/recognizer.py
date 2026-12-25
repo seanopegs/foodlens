@@ -42,6 +42,7 @@ class FoodRecognizer:
         self.size: int = meta["image_size"]
         self.scale = weights.pop("log_scale").exp().item() / meta["temperature"]
         self.foods = F.normalize(weights.pop("foods"), dim=-1).to(self.device)
+        self.bias = weights.pop("bias", torch.zeros(len(meta["labels"]))).to(self.device) / meta["temperature"]
         self.vit = FoodViT(image_size=self.size, patch=meta["patch"])
         self.vit.load_state_dict({k.removeprefix("vit."): v for k, v in weights.items()})
         self.vit.to(self.device).eval()
@@ -50,11 +51,15 @@ class FoodRecognizer:
         x = image.convert("RGB").resize((self.size, self.size), Image.BICUBIC, reducing_gap=3.0)
         return torch.from_numpy(np.asarray(x, dtype=np.float32) / 127.5 - 1).permute(2, 0, 1)
 
+    def scores(self, x: torch.Tensor) -> torch.Tensor:
+        """Similarity between every photo and every food, minus the head start of foods with many training photos."""
+        return self.scale * self.vit(x) @ self.foods.T + self.bias
+
     @torch.inference_mode()
     def probabilities(self, images: list[Image.Image]) -> tuple[torch.Tensor, torch.Tensor]:
         """Probability of every food (one row per photo), and that the photo shows no food at all."""
         x = torch.stack([self._tensor(im) for im in images]).to(self.device)
-        p = (self.scale * self.vit(x) @ self.foods.T).softmax(-1).cpu()
+        p = self.scores(x).softmax(-1).cpu()
         foods, rest = p[:, :len(self.labels)], p[:, len(self.labels):].sum(1)
         return foods / foods.sum(1, keepdim=True), rest
 

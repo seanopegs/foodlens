@@ -46,6 +46,10 @@ FOLDERS = {  # Kaggle dataset -> short source name; the folder name is the class
 }
 plain = lambda s: re.sub(r"[^\x00-\x7f]+", "?", s).strip()
 fraction = lambda key: int(hashlib.md5(key.encode()).hexdigest()[:8], 16) / 0xFFFFFFFF
+# Photos of these collections are never trained on. They show how well a model works on photos from elsewhere:
+# one half of them helps to choose settings, the other half is only for testing
+ELSEWHERE = ("indofood25", "worldcuisines")
+helps_to_choose = lambda key: fraction("half" + key.rsplit("/", 1)[-1]) < 0.5
 
 
 def find(slug: str) -> Path | None:
