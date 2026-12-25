@@ -2,6 +2,9 @@
 setlocal
 title FoodLens
 cd /d "%~dp0"
+echo Starting FoodLens. The browser opens by itself when it is ready.
+echo The first start can take a few minutes.
+echo.
 
 rem Find Python: the "py" launcher first, then "python".
 set "PY="
@@ -18,8 +21,8 @@ if not defined PY (
     exit /b 1
 )
 
-rem Install the packages the first time only.
-%PY% -c "import fastapi, uvicorn, multipart, ultralytics, torch, torchvision, PIL" >nul 2>&1
+rem Install the packages the first time only. Looking for them is much faster than importing them.
+%PY% -c "import sys; from importlib.util import find_spec; sys.exit(not all(map(find_spec, sys.argv[1:])))" fastapi uvicorn multipart ultralytics torch torchvision PIL >nul 2>&1
 if errorlevel 1 (
     echo Installing the packages FoodLens needs. This only happens once and can take a few minutes...
     echo.

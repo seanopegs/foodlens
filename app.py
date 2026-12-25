@@ -41,6 +41,7 @@ async def lifespan(app: FastAPI):
     from foodlens.pipeline import FoodLens
     lens = FoodLens(app.state.models)
     lens.analyze(Image.new("RGB", (640, 480), "white"))      # the first run is slow, so do it now
+    print(f"FoodLens is ready at {app.state.address} (press Ctrl+C to stop)", flush=True)
     if app.state.open_browser:
         webbrowser.open(app.state.address)
     yield
@@ -49,6 +50,7 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="FoodLens", lifespan=lifespan, docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(GZipMiddleware, minimum_size=2000)
 app.state.open_browser = False
+app.state.address = "http://localhost:8000"
 app.state.models = HERE / "checkpoints"
 
 
@@ -109,7 +111,7 @@ if __name__ == "__main__":
     app.state.models = args.models
     app.state.address = f"http://localhost:{args.port}"
     app.state.open_browser = not args.no_browser
-    print(f"Starting FoodLens at {app.state.address} (press Ctrl+C to stop)")
+    print("Loading the models, this can take a minute ...", flush=True)
     if args.host == "0.0.0.0":
         print(f"On a phone in the same Wi-Fi: http://{local_address()}:{args.port}")
     uvicorn.run(app, host=args.host, port=args.port, log_level="warning")
