@@ -199,7 +199,7 @@ class Recognizer(nn.Module):
         self.vit = vit
         self.foods = nn.Parameter(vectors.clone())
         self.log_scale = nn.Parameter(torch.tensor(math.log(100.0)))
-        self.register_buffer("bias", torch.zeros(len(vectors)))         # stays 0 in training, see `evaluate`
+        self.register_buffer("bias", torch.zeros(len(vectors)))         # see `evaluate`; 0 in the training of SigLIP 2
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         return self.log_scale.exp() * self.vit(x) @ F.normalize(self.foods, dim=-1).T + self.bias
@@ -361,6 +361,8 @@ def train(a) -> None:
     known = torch.zeros(len(model.foods), dtype=torch.bool)
     known[torch.tensor(tr.y.unique())] = True  # foods without a photo keep their text vector
     blocked = ~known.to(dev)
+    if a.model == "cnn":                       # it has no names, so it must not answer with a food that it never saw
+        model.bias[blocked] = -1e4
 
     groups = []
     for n, p in model.named_parameters():
@@ -448,6 +450,11 @@ def evaluate(a) -> None:
     tuned = {"bias": zero["bias"], **{k: v.float() for k, v in torch.load(OUT / f"e7_{a.model}_finetuned.pt", map_location="cpu").items()}}
     mix = lambda w: {k: (1 - w) * zero[k] + w * tuned[k] for k in zero}
     count = torch.tensor(d[d.split == "train"].groupby("y").size().reindex(range(len(foods)), fill_value=0).values).float()
+    cnn = a.model == "cnn"
+    # SigLIP 2 knows a food without training photos from its name. The CNN has no names: the vector of such a food
+    # is still random and would attract every photo that the CNN is not sure about, so it is never an answer
+    never = torch.where(count == 0, -1e4, 0.0) if cnn else torch.zeros(len(foods))
+    zero["bias"] = tuned["bias"] = never
 
     def food_vectors(share: float, few: float) -> torch.Tensor:
         """Every food between the vector of its name and its trained vector. A food with few photos stays closer to its name."""
@@ -460,7 +467,7 @@ def evaluate(a) -> None:
     head_start = torch.nan_to_num(head_start - head_start.nanmean())
 
     def state(encoder: float, share: float, few: float, removed: float) -> dict:
-        return {**mix(encoder), "foods": food_vectors(share, few), "bias": -removed * head_start}
+        return {**mix(encoder), "foods": food_vectors(share, few), "bias": never - removed * head_start}
 
     # Three kinds of validation photos that count the same: all foods about equally often, foods cut out of everyday
     # meals as often as people ate them (much water, coffee and bread), and photos from collections without training photos
@@ -468,7 +475,7 @@ def evaluate(a) -> None:
     sets = {"known": sample(va, 25), "daily": va[va.source == "foodrec22"].reset_index(drop=True), "other": d[d.split == "other"].reset_index(drop=True)}
     sets = {n: s for n, s in sets.items() if len(s)}
     photos, truth = {n: read(s, size, a.workers) for n, s in sets.items()}, {n: torch.tensor(s.y.values) for n, s in sets.items()}
-    cnn, rows, vectors = a.model == "cnn", [], {}               # the CNN has no names to mix with, only the head start is left to choose
+    rows, vectors = [], {}                       # the CNN has no names to mix with, only the head start is left to choose
     for encoder in (1.0,) if cnn else (0.0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0):
         w = mix(encoder)
         model.load_state_dict(w)
@@ -480,7 +487,7 @@ def evaluate(a) -> None:
                 row = {"encoder": encoder, "foods": share, "few": few, "head_start_removed": removed}
                 for n in sets:
                     y = truth[n].to(dev)
-                    hit = ((z[n] - removed * head_start.to(dev)).argmax(1) == y).float()
+                    hit = ((z[n] + (never - removed * head_start).to(dev)).argmax(1) == y).float()
                     per_food = torch.zeros(len(foods), device=dev).index_add_(0, y, hit) / torch.bincount(y, minlength=len(foods))
                     row[n], row[n + "_mean_over_foods"] = round(hit.mean().item() * 100, 2), round(per_food.nanmean().item() * 100, 2)
                 rows.append(row)
@@ -495,8 +502,8 @@ def evaluate(a) -> None:
     del photos, vectors
 
     # one temperature so that "80% sure" is right about 80% of the time
-    temps = np.exp(np.linspace(np.log(0.1), np.log(3), 69))
-    t = float(min(temps, key=lambda t: sum(F.cross_entropy(scores[n] / t, truth[n]).item() for n in sets)))
+    temps, can = np.exp(np.linspace(np.log(0.1), np.log(3), 69)), {n: never[y] == 0 for n, y in truth.items()}
+    t = float(min(temps, key=lambda t: sum(F.cross_entropy(scores[n][can[n]] / t, truth[n][can[n]]).item() for n in sets)))
     report["temperature"], report["reliability"], report["calibration_error"] = t, {}, {}
     for n in sets:
         p, i = (scores[n] / t).softmax(-1).max(-1)
