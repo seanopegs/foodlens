@@ -1,0 +1,89 @@
+{
+ "groups": {
+  "food101": {
+   "train": 67226,
+   "val": 7511,
+   "test": 25250,
+   "foods": 101
+  },
+  "isia500": {
+   "train": 134321,
+   "val": 16935,
+   "test": 17239,
+   "foods": 220
+  },
+  "foodrec22": {
+   "train": 59462,
+   "val": 3055,
+   "test": 1484,
+   "foods": 211
+  },
+  "fruits262": {
+   "train": 25896,
+   "val": 3238,
+   "test": 3788,
+   "foods": 44
+  },
+  "uec256": {
+   "train": 17175,
+   "val": 2126,
+   "test": 2240,
+   "foods": 140
+  },
+  "indonesian": {
+   "train": 19613,
+   "val": 3003,
+   "test": 3043,
+   "foods": 126
+  },
+  "asian": {
+   "train": 15307,
+   "val": 2185,
+   "test": 2277,
+   "foods": 36
+  },
+  "commons": {
+   "train": 1604,
+   "val": 227,
+   "test": 208,
+   "foods": 158
+  },
+  "worldcuisines": {
+   "train": 0,
+   "val": 454,
+   "test": 496,
+   "foods": 198
+  },
+  "food5k": {
+   "train": 1143,
+   "val": 160,
+   "test": 153,
+   "foods": 1
+  }
+ },
+ "all": {
+  "train": 341747,
+  "val": 38894,
+  "test": 56178
+ },
+ "no_photos": [
+  "beef_teriyaki",
+  "karedok",
+  "mie_aceh",
+  "pepes_ikan",
+  "popsicle",
+  "sake",
+  "samgyeopsal",
+  "sayur_bayam",
+  "sayur_sop",
+  "semur_jengkol",
+  "strawberry_milk",
+  "tempe_orek",
+  "terong_balado",
+  "tumis_kangkung",
+  "urap"
+ ],
+ "under10": 57,
+ "median": 425.5,
+ "labels_with_photos": 672
+}

@@ -1,0 +1,1058 @@
+{
+ "by_training_photos": [
+  {
+   "photos": "1 to 49",
+   "foods": 89,
+   "test_photos": 294,
+   "top1_mean_over_foods": 59.33151742140505,
+   "top3_mean_over_foods": 78.17103620474407
+  },
+  {
+   "photos": "50 to 199",
+   "foods": 151,
+   "test_photos": 1573,
+   "top1_mean_over_foods": 79.29516961983015,
+   "top3_mean_over_foods": 92.23401543591507
+  },
+  {
+   "photos": "200 to 999",
+   "foods": 291,
+   "test_photos": 27740,
+   "top1_mean_over_foods": 82.43435543849196,
+   "top3_mean_over_foods": 93.49132050790116
+  },
+  {
+   "photos": "1,000 or more",
+   "foods": 100,
+   "test_photos": 26571,
+   "top1_mean_over_foods": 85.49596824863936,
+   "top3_mean_over_foods": 94.94654893780891
+  }
+ ],
+ "by_kind": {
+  "drink": {
+   "photos": 662,
+   "foods": 47,
+   "top1": 75.07552870090635,
+   "top3": 90.33232628398792
+  },
+  "food": {
+   "photos": 55363,
+   "foods": 583,
+   "top1": 87.22793201235483,
+   "top3": 95.61981829019382
+  },
+  "none": {
+   "photos": 153,
+   "foods": 1,
+   "top1": 95.42483660130719,
+   "top3": 97.38562091503267
+  }
+ },
+ "by_group": {
+  "Alcoholic": {
+   "photos": 42,
+   "foods": 7,
+   "top1": 88.09523809523809,
+   "top3": 95.23809523809523
+  },
+  "Asian": {
+   "photos": 11252,
+   "foods": 111,
+   "top1": 87.93103448275862,
+   "top3": 95.9651617490224
+  },
+  "Bread and breakfast": {
+   "photos": 2244,
+   "foods": 37,
+   "top1": 84.35828877005348,
+   "top3": 94.6078431372549
+  },
+  "Coffee": {
+   "photos": 166,
+   "foods": 8,
+   "top1": 59.63855421686747,
+   "top3": 87.34939759036145
+  },
+  "Desserts": {
+   "photos": 7484,
+   "foods": 44,
+   "top1": 88.06787814003206,
+   "top3": 96.25868519508283
+  },
+  "Fruit": {
+   "photos": 3763,
+   "foods": 43,
+   "top1": 90.96465585968642,
+   "top3": 97.52856763220834
+  },
+  "Indonesian": {
+   "photos": 5617,
+   "foods": 153,
+   "top1": 83.85259035072103,
+   "top3": 94.24959943030086
+  },
+  "Juice and smoothies": {
+   "photos": 96,
+   "foods": 11,
+   "top1": 82.29166666666666,
+   "top3": 88.54166666666666
+  },
+  "Milk and chocolate": {
+   "photos": 146,
+   "foods": 6,
+   "top1": 74.65753424657534,
+   "top3": 88.35616438356165
+  },
+  "Snacks": {
+   "photos": 1251,
+   "foods": 21,
+   "top1": 85.21183053557154,
+   "top3": 95.603517186251
+  },
+  "Tea": {
+   "photos": 51,
+   "foods": 7,
+   "top1": 74.50980392156863,
+   "top3": 90.19607843137256
+  },
+  "Vegetables": {
+   "photos": 863,
+   "foods": 26,
+   "top1": 74.85515643105445,
+   "top3": 87.83314020857475
+  },
+  "Water and soft drinks": {
+   "photos": 161,
+   "foods": 8,
+   "top1": 83.85093167701864,
+   "top3": 95.03105590062113
+  },
+  "Western meals": {
+   "photos": 22889,
+   "foods": 148,
+   "top1": 87.67967145790554,
+   "top3": 95.65730263445323
+  },
+  "none": {
+   "photos": 153,
+   "foods": 1,
+   "top1": 95.42483660130719,
+   "top3": 97.38562091503267
+  }
+ },
+ "confusions_by_count": [
+  [
+   "Steak",
+   "Filet mignon",
+   48,
+   264,
+   18.2,
+   "229 vs 196"
+  ],
+  [
+   "Steak",
+   "Prime rib",
+   47,
+   264,
+   17.8,
+   "229 vs 260"
+  ],
+  [
+   "Fried noodles",
+   "Stir-fried flat rice noodles",
+   47,
+   280,
+   16.8,
+   "121 vs 102"
+  ],
+  [
+   "Fried spring rolls",
+   "Fresh spring rolls",
+   31,
+   327,
+   9.5,
+   "272 vs 108"
+  ],
+  [
+   "Beef tartare",
+   "Tuna tartare",
+   31,
+   316,
+   9.8,
+   "216 vs 135"
+  ],
+  [
+   "Mandarin orange",
+   "Orange",
+   30,
+   88,
+   34.1,
+   "53 vs 50"
+  ],
+  [
+   "Chicken curry",
+   "Japanese curry with rice",
+   27,
+   358,
+   7.5,
+   "116 vs 119"
+  ],
+  [
+   "Nachos",
+   "Tortilla chips",
+   27,
+   345,
+   7.8,
+   "265 vs 472"
+  ],
+  [
+   "Spicy beef noodle soup",
+   "Pho",
+   27,
+   223,
+   12.1,
+   "77 vs 77"
+  ],
+  [
+   "Egg sandwich",
+   "Ham and cheese sandwich",
+   26,
+   104,
+   25.0,
+   "260 vs 213"
+  ],
+  [
+   "Jambalaya",
+   "Fried rice",
+   25,
+   103,
+   24.3,
+   "161 vs 174"
+  ],
+  [
+   "Pho",
+   "Spicy beef noodle soup",
+   25,
+   443,
+   5.6,
+   "77 vs 77"
+  ],
+  [
+   "Chicken rice porridge",
+   "Plain rice porridge",
+   24,
+   111,
+   21.6,
+   "77 vs 39"
+  ],
+  [
+   "Fried chicken",
+   "Korean fried chicken",
+   23,
+   239,
+   9.6,
+   "294 vs 298"
+  ],
+  [
+   "Chocolate mousse",
+   "Chocolate cake",
+   23,
+   333,
+   6.9,
+   "212 vs 345"
+  ],
+  [
+   "Cheesecake",
+   "Strawberry shortcake",
+   21,
+   368,
+   5.7,
+   "399 vs 214"
+  ],
+  [
+   "Korean grilled short ribs",
+   "Ribs",
+   19,
+   71,
+   26.8,
+   "234 vs 254"
+  ],
+  [
+   "Indonesian fried chicken",
+   "Fried chicken",
+   19,
+   112,
+   17.0,
+   "275 vs 294"
+  ],
+  [
+   "Ice cream",
+   "Ice cream cone",
+   16,
+   342,
+   4.7,
+   "221 vs 229"
+  ],
+  [
+   "Roast beef",
+   "Braised pork belly",
+   15,
+   74,
+   20.3,
+   "206 vs 336"
+  ],
+  [
+   "Black coffee",
+   "Espresso",
+   15,
+   49,
+   30.6,
+   "1 vs 9"
+  ],
+  [
+   "Donuts",
+   "Beignets",
+   15,
+   379,
+   4.0,
+   "426 vs 417"
+  ],
+  [
+   "Chocolate cake",
+   "Chocolate mousse",
+   14,
+   339,
+   4.1,
+   "345 vs 212"
+  ],
+  [
+   "Beef noodle soup",
+   "Ramen",
+   14,
+   81,
+   17.3,
+   "77 vs 127"
+  ],
+  [
+   "Goat curry",
+   "Beef rendang",
+   14,
+   95,
+   14.7,
+   "126 vs 193"
+  ],
+  [
+   "Fruit crumble",
+   "Apple pie",
+   14,
+   89,
+   15.7,
+   "215 vs 296"
+  ],
+  [
+   "Key lime pie",
+   "Lemon meringue pie",
+   14,
+   98,
+   14.3,
+   "322 vs 294"
+  ],
+  [
+   "Stir-fried flat rice noodles",
+   "Stir-fried rice vermicelli",
+   14,
+   95,
+   14.7,
+   "102 vs 148"
+  ],
+  [
+   "Dumplings",
+   "Gyoza",
+   13,
+   294,
+   4.4,
+   "113 vs 192"
+  ],
+  [
+   "Sashimi",
+   "Sushi",
+   13,
+   383,
+   3.4,
+   "94 vs 94"
+  ],
+  [
+   "Strawberry shortcake",
+   "Cheesecake",
+   13,
+   342,
+   3.8,
+   "214 vs 399"
+  ],
+  [
+   "Ribs",
+   "Korean grilled short ribs",
+   13,
+   358,
+   3.6,
+   "254 vs 234"
+  ],
+  [
+   "Chicken curry",
+   "Goat curry",
+   13,
+   358,
+   3.6,
+   "116 vs 126"
+  ],
+  [
+   "Sweet biscuits",
+   "Cookies",
+   13,
+   94,
+   13.8,
+   "464 vs 492"
+  ],
+  [
+   "Chicken curry",
+   "Butter chicken",
+   12,
+   358,
+   3.4,
+   "116 vs 134"
+  ],
+  [
+   "Fresh popiah",
+   "Fried spring rolls",
+   11,
+   123,
+   8.9,
+   "151 vs 272"
+  ],
+  [
+   "Sashimi",
+   "Cooked shrimp",
+   11,
+   383,
+   2.9,
+   "94 vs 90"
+  ],
+  [
+   "Apple pie",
+   "Apple strudel",
+   11,
+   348,
+   3.2,
+   "296 vs 281"
+  ],
+  [
+   "Roast beef",
+   "Goulash",
+   11,
+   74,
+   14.9,
+   "206 vs 107"
+  ],
+  [
+   "Apple pie",
+   "Bread pudding",
+   11,
+   348,
+   3.2,
+   "296 vs 156"
+  ]
+ ],
+ "confusions_by_share": [
+  [
+   "Mandarin orange",
+   "Orange",
+   30,
+   88,
+   34.1,
+   "53 vs 50"
+  ],
+  [
+   "Black coffee",
+   "Espresso",
+   15,
+   49,
+   30.6,
+   "1 vs 9"
+  ],
+  [
+   "Korean grilled short ribs",
+   "Ribs",
+   19,
+   71,
+   26.8,
+   "234 vs 254"
+  ],
+  [
+   "Egg sandwich",
+   "Ham and cheese sandwich",
+   26,
+   104,
+   25.0,
+   "260 vs 213"
+  ],
+  [
+   "Jambalaya",
+   "Fried rice",
+   25,
+   103,
+   24.3,
+   "161 vs 174"
+  ],
+  [
+   "Chicken rice porridge",
+   "Plain rice porridge",
+   24,
+   111,
+   21.6,
+   "77 vs 39"
+  ],
+  [
+   "Black coffee",
+   "Blended iced coffee",
+   10,
+   49,
+   20.4,
+   "1 vs 68"
+  ],
+  [
+   "Roast beef",
+   "Braised pork belly",
+   15,
+   74,
+   20.3,
+   "206 vs 336"
+  ],
+  [
+   "Butter",
+   "Jam",
+   8,
+   41,
+   19.5,
+   "743 vs 278"
+  ],
+  [
+   "Steak",
+   "Filet mignon",
+   48,
+   264,
+   18.2,
+   "229 vs 196"
+  ],
+  [
+   "Steak",
+   "Prime rib",
+   47,
+   264,
+   17.8,
+   "229 vs 260"
+  ],
+  [
+   "White bread",
+   "Brioche",
+   8,
+   45,
+   17.8,
+   "267 vs 287"
+  ],
+  [
+   "Beef noodle soup",
+   "Ramen",
+   14,
+   81,
+   17.3,
+   "77 vs 127"
+  ],
+  [
+   "Crepe",
+   "Pancakes",
+   6,
+   35,
+   17.1,
+   "224 vs 282"
+  ],
+  [
+   "Indonesian fried chicken",
+   "Fried chicken",
+   19,
+   112,
+   17.0,
+   "275 vs 294"
+  ],
+  [
+   "Fried noodles",
+   "Stir-fried flat rice noodles",
+   47,
+   280,
+   16.8,
+   "121 vs 102"
+  ],
+  [
+   "Fruit crumble",
+   "Apple pie",
+   14,
+   89,
+   15.7,
+   "215 vs 296"
+  ],
+  [
+   "Roast beef",
+   "Goulash",
+   11,
+   74,
+   14.9,
+   "206 vs 107"
+  ],
+  [
+   "Goat curry",
+   "Beef rendang",
+   14,
+   95,
+   14.7,
+   "126 vs 193"
+  ],
+  [
+   "Stir-fried flat rice noodles",
+   "Stir-fried rice vermicelli",
+   14,
+   95,
+   14.7,
+   "102 vs 148"
+  ],
+  [
+   "Beef stew",
+   "Goulash",
+   11,
+   75,
+   14.7,
+   "107 vs 107"
+  ],
+  [
+   "Key lime pie",
+   "Lemon meringue pie",
+   14,
+   98,
+   14.3,
+   "322 vs 294"
+  ],
+  [
+   "Sweet biscuits",
+   "Cookies",
+   13,
+   94,
+   13.8,
+   "464 vs 492"
+  ],
+  [
+   "Rice cooked in coconut milk with chicken",
+   "Nasi lemak",
+   10,
+   73,
+   13.7,
+   "193 vs 211"
+  ],
+  [
+   "Fish cake",
+   "Crab cakes",
+   6,
+   44,
+   13.6,
+   "243 vs 214"
+  ],
+  [
+   "Doner kebab",
+   "Burrito",
+   9,
+   68,
+   13.2,
+   "184 vs 219"
+  ],
+  [
+   "Doner kebab",
+   "Grilled meat skewers",
+   9,
+   68,
+   13.2,
+   "184 vs 122"
+  ],
+  [
+   "Tortilla chips",
+   "Nachos",
+   9,
+   70,
+   12.9,
+   "472 vs 265"
+  ],
+  [
+   "Ham and cheese sandwich",
+   "Egg sandwich",
+   11,
+   88,
+   12.5,
+   "213 vs 260"
+  ],
+  [
+   "Spicy beef noodle soup",
+   "Pho",
+   27,
+   223,
+   12.1,
+   "77 vs 77"
+  ],
+  [
+   "Grilled fish",
+   "Fried whole fish",
+   10,
+   83,
+   12.0,
+   "142 vs 237"
+  ],
+  [
+   "Pomelo",
+   "Lemon",
+   9,
+   76,
+   11.8,
+   "42 vs 29"
+  ],
+  [
+   "Orange chicken",
+   "Korean fried chicken",
+   10,
+   87,
+   11.5,
+   "262 vs 298"
+  ],
+  [
+   "BLT sandwich",
+   "Ham and cheese sandwich",
+   11,
+   96,
+   11.5,
+   "231 vs 213"
+  ],
+  [
+   "Crepe",
+   "Crispy filled crepe",
+   4,
+   35,
+   11.4,
+   "224 vs 293"
+  ],
+  [
+   "Milkshake",
+   "Blended iced coffee",
+   7,
+   62,
+   11.3,
+   "113 vs 68"
+  ],
+  [
+   "Pea soup",
+   "Cream of broccoli soup",
+   9,
+   85,
+   10.6,
+   "61 vs 82"
+  ],
+  [
+   "Fruit tart",
+   "Berry pie",
+   8,
+   76,
+   10.5,
+   "316 vs 300"
+  ],
+  [
+   "Plum",
+   "Apricot",
+   7,
+   67,
+   10.4,
+   "46 vs 48"
+  ],
+  [
+   "Sour and spicy fish stew",
+   "Fish curry",
+   5,
+   50,
+   10.0,
+   "93 vs 106"
+  ]
+ ],
+ "weakest": [
+  [
+   "Cooked mixed vegetables",
+   10,
+   21,
+   1027
+  ],
+  [
+   "Black coffee",
+   22,
+   49,
+   1848
+  ],
+  [
+   "Fried fish dumplings in peanut sauce",
+   30,
+   20,
+   3
+  ],
+  [
+   "Egg sandwich",
+   31,
+   104,
+   713
+  ],
+  [
+   "Roast beef",
+   42,
+   74,
+   523
+  ],
+  [
+   "Beef stew",
+   47,
+   75,
+   622
+  ],
+  [
+   "Orange chicken",
+   48,
+   87,
+   736
+  ],
+  [
+   "Crepe",
+   51,
+   35,
+   272
+  ],
+  [
+   "Korean grilled short ribs",
+   52,
+   71,
+   577
+  ],
+  [
+   "Doner kebab",
+   53,
+   68,
+   427
+  ],
+  [
+   "Steak",
+   53,
+   264,
+   1005
+  ],
+  [
+   "Butter",
+   54,
+   41,
+   1536
+  ],
+  [
+   "Green peas",
+   55,
+   67,
+   635
+  ],
+  [
+   "Fresh popiah",
+   55,
+   123,
+   767
+  ],
+  [
+   "Mandarin orange",
+   57,
+   88,
+   905
+  ],
+  [
+   "Goat curry",
+   58,
+   95,
+   695
+  ],
+  [
+   "Goulash",
+   58,
+   93,
+   708
+  ],
+  [
+   "Grilled fish fillet",
+   60,
+   97,
+   972
+  ],
+  [
+   "Hot pot",
+   60,
+   20,
+   76
+  ],
+  [
+   "Indonesian fried chicken",
+   61,
+   112,
+   885
+  ],
+  [
+   "Stir-fried flat rice noodles",
+   61,
+   95,
+   706
+  ],
+  [
+   "Chicken curry",
+   61,
+   358,
+   1575
+  ],
+  [
+   "Ham and cheese sandwich",
+   61,
+   88,
+   666
+  ],
+  [
+   "Pomelo",
+   62,
+   76,
+   687
+  ],
+  [
+   "Chicken nuggets",
+   62,
+   106,
+   841
+  ]
+ ],
+ "best": [
+  [
+   "Cannoli",
+   99,
+   252,
+   673
+  ],
+  [
+   "Edamame",
+   99,
+   330,
+   1197
+  ],
+  [
+   "Frozen yogurt",
+   100,
+   250,
+   675
+  ],
+  [
+   "Macarons",
+   100,
+   333,
+   1385
+  ],
+  [
+   "Popcorn",
+   100,
+   21,
+   111
+  ],
+  [
+   "Dragon fruit",
+   100,
+   107,
+   694
+  ],
+  [
+   "Steamed pandan coconut cake",
+   100,
+   29,
+   292
+  ],
+  [
+   "Laddu",
+   100,
+   47,
+   467
+  ],
+  [
+   "Cassava ring crackers",
+   100,
+   25,
+   227
+  ],
+  [
+   "Idli",
+   100,
+   33,
+   260
+  ],
+  [
+   "Watermelon",
+   100,
+   99,
+   855
+  ],
+  [
+   "Potato and cauliflower curry",
+   100,
+   63,
+   500
+  ]
+ ],
+ "confidence": [
+  {
+   "sure": "(0.0, 0.3]",
+   "photos": 1252,
+   "right": 27.3961661341853
+  },
+  {
+   "sure": "(0.3, 0.5]",
+   "photos": 3805,
+   "right": 43.469119579500656
+  },
+  {
+   "sure": "(0.5, 0.6]",
+   "photos": 2584,
+   "right": 57.19814241486068
+  },
+  {
+   "sure": "(0.6, 0.8]",
+   "photos": 6209,
+   "right": 73.05524239007892
+  },
+  {
+   "sure": "(0.8, 0.95]",
+   "photos": 14711,
+   "right": 92.11474406906397
+  },
+  {
+   "sure": "(0.95, 1.0]",
+   "photos": 27617,
+   "right": 99.11648622225441
+  }
+ ],
+ "below_60": {
+  "share": 13.597849692050268,
+  "right": 45.46406597722215,
+  "in_three": 79.36902735960204
+ },
+ "above_60": {
+  "right": 93.66076763015307
+ },
+ "similar_calories": {
+  "of the wrong names": 38.42963782139895,
+  "of all names": 92.04969387572962
+ }
+}

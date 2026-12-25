@@ -1,0 +1,26 @@
+{
+ "Custom CNN": {
+  "parameters (M)": 2.379845,
+  "trained (M)": 2.379845,
+  "size on disk (MB)": 9.0783882141,
+  "GPU memory, training batch of 32 (MB)": 1049.5732421875,
+  "CPU time per photo (ms)": 43.6944041667,
+  "GPU time per photo (ms)": 4.8542641334
+ },
+ "MobileNetV2": {
+  "parameters (M)": 2.353253,
+  "trained (M)": 1.335461,
+  "size on disk (MB)": 8.9769477844,
+  "GPU memory, training batch of 32 (MB)": 205.060546875,
+  "CPU time per photo (ms)": 20.4584076,
+  "GPU time per photo (ms)": 4.9232787667
+ },
+ "EfficientNet-B0": {
+  "parameters (M)": 4.136929,
+  "trained (M)": 3.285121,
+  "size on disk (MB)": 15.7811317444,
+  "GPU memory, training batch of 32 (MB)": 211.8935546875,
+  "CPU time per photo (ms)": 30.2814725666,
+  "GPU time per photo (ms)": 7.9588569666
+ }
+}

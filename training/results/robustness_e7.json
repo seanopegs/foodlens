@@ -1,0 +1,50 @@
+{
+ "accuracy": {
+  "Clean photo": {
+   "chooses from the 101 dishes": 0.9451485148514851,
+   "chooses from all foods": 0.9148514851485149
+  },
+  "Dark": {
+   "chooses from the 101 dishes": 0.9407920792079207,
+   "chooses from all foods": 0.907920792079208
+  },
+  "Overexposed": {
+   "chooses from the 101 dishes": 0.9192079207920792,
+   "chooses from all foods": 0.8716831683168317
+  },
+  "Warm light": {
+   "chooses from the 101 dishes": 0.9403960396039603,
+   "chooses from all foods": 0.9083168316831683
+  },
+  "Out of focus": {
+   "chooses from the 101 dishes": 0.8158415841584158,
+   "chooses from all foods": 0.7825742574257426
+  },
+  "Sensor noise": {
+   "chooses from the 101 dishes": 0.9089108910891089,
+   "chooses from all foods": 0.8655445544554455
+  },
+  "Heavy JPEG": {
+   "chooses from the 101 dishes": 0.8641584158415841,
+   "chooses from all foods": 0.7912871287128713
+  },
+  "Tilted 45°": {
+   "chooses from the 101 dishes": 0.9350495049504951,
+   "chooses from all foods": 0.8942574257425743
+  },
+  "Taken from far away": {
+   "chooses from the 101 dishes": 0.8855445544554456,
+   "chooses from all foods": 0.8182178217821782
+  },
+  "Partly covered": {
+   "chooses from the 101 dishes": 0.8952475247524753,
+   "chooses from all foods": 0.8576237623762376
+  }
+ },
+ "cost": {
+  "parameters (M)": 93.41184,
+  "size on disk (MB)": 90.33477973937988,
+  "GPU time per photo (ms)": 17.553950100000293,
+  "CPU time per photo (ms)": 235.01501513333096
+ }
+}

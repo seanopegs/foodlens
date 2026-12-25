@@ -1,0 +1,780 @@
+{
+ "model": "EfficientNet-B0, ImageNet weights",
+ "val_photos": {
+  "known": 11181,
+  "daily": 3055,
+  "other": 742
+ },
+ "chosen": {
+  "encoder": 1.0,
+  "foods": 1.0,
+  "few": 0.0,
+  "head_start_removed": 0.25,
+  "known": 69.82,
+  "known_mean_over_foods": 61.69,
+  "daily": 55.84,
+  "daily_mean_over_foods": 47.88,
+  "other": 49.06,
+  "other_mean_over_foods": 49.57
+ },
+ "chosen_on_known": {
+  "encoder": 1.0,
+  "foods": 1.0,
+  "few": 0.0,
+  "head_start_removed": 0.75,
+  "known": 69.99,
+  "known_mean_over_foods": 62.57,
+  "daily": 54.5,
+  "daily_mean_over_foods": 48.16,
+  "other": 49.19,
+  "other_mean_over_foods": 51.27
+ },
+ "sweep": [
+  {
+   "encoder": 1.0,
+   "foods": 1.0,
+   "few": 0.0,
+   "head_start_removed": 0.0,
+   "known": 69.58,
+   "known_mean_over_foods": 60.63,
+   "daily": 56.17,
+   "daily_mean_over_foods": 46.77,
+   "other": 48.38,
+   "other_mean_over_foods": 48.7
+  },
+  {
+   "encoder": 1.0,
+   "foods": 1.0,
+   "few": 0.0,
+   "head_start_removed": 0.25,
+   "known": 69.82,
+   "known_mean_over_foods": 61.69,
+   "daily": 55.84,
+   "daily_mean_over_foods": 47.88,
+   "other": 49.06,
+   "other_mean_over_foods": 49.57
+  },
+  {
+   "encoder": 1.0,
+   "foods": 1.0,
+   "few": 0.0,
+   "head_start_removed": 0.5,
+   "known": 69.97,
+   "known_mean_over_foods": 62.34,
+   "daily": 55.42,
+   "daily_mean_over_foods": 48.47,
+   "other": 49.33,
+   "other_mean_over_foods": 50.85
+  },
+  {
+   "encoder": 1.0,
+   "foods": 1.0,
+   "few": 0.0,
+   "head_start_removed": 0.75,
+   "known": 69.99,
+   "known_mean_over_foods": 62.57,
+   "daily": 54.5,
+   "daily_mean_over_foods": 48.16,
+   "other": 49.19,
+   "other_mean_over_foods": 51.27
+  },
+  {
+   "encoder": 1.0,
+   "foods": 1.0,
+   "few": 0.0,
+   "head_start_removed": 1.0,
+   "known": 69.83,
+   "known_mean_over_foods": 63.06,
+   "daily": 53.19,
+   "daily_mean_over_foods": 48.15,
+   "other": 49.46,
+   "other_mean_over_foods": 51.64
+  }
+ ],
+ "temperature": 1.0494251195435884,
+ "reliability": {
+  "known": [
+   {
+    "sure": 0.08017437160015106,
+    "right": 0.12337662279605865,
+    "photos": 154
+   },
+   {
+    "sure": 0.15347059071063995,
+    "right": 0.21703296899795532,
+    "photos": 728
+   },
+   {
+    "sure": 0.2507072687149048,
+    "right": 0.32302772998809814,
+    "photos": 938
+   },
+   {
+    "sure": 0.350142240524292,
+    "right": 0.43112513422966003,
+    "photos": 951
+   },
+   {
+    "sure": 0.4511546194553375,
+    "right": 0.4829424321651459,
+    "photos": 938
+   },
+   {
+    "sure": 0.5488284826278687,
+    "right": 0.6175166368484497,
+    "photos": 902
+   },
+   {
+    "sure": 0.6501644849777222,
+    "right": 0.7125307321548462,
+    "photos": 814
+   },
+   {
+    "sure": 0.7506867051124573,
+    "right": 0.7987082600593567,
+    "photos": 929
+   },
+   {
+    "sure": 0.8533550500869751,
+    "right": 0.8889739513397217,
+    "photos": 1306
+   },
+   {
+    "sure": 0.963057816028595,
+    "right": 0.9724510312080383,
+    "photos": 3521
+   }
+  ],
+  "daily": [
+   {
+    "sure": 0.08211502432823181,
+    "right": 0.06779661029577255,
+    "photos": 59
+   },
+   {
+    "sure": 0.1551639437675476,
+    "right": 0.1576923131942749,
+    "photos": 260
+   },
+   {
+    "sure": 0.2493278533220291,
+    "right": 0.30000001192092896,
+    "photos": 380
+   },
+   {
+    "sure": 0.352736234664917,
+    "right": 0.3125,
+    "photos": 336
+   },
+   {
+    "sure": 0.44999727606773376,
+    "right": 0.48967552185058594,
+    "photos": 339
+   },
+   {
+    "sure": 0.5457978248596191,
+    "right": 0.5477941036224365,
+    "photos": 272
+   },
+   {
+    "sure": 0.6540205478668213,
+    "right": 0.6347517967224121,
+    "photos": 282
+   },
+   {
+    "sure": 0.7517216801643372,
+    "right": 0.7080292105674744,
+    "photos": 274
+   },
+   {
+    "sure": 0.8532571196556091,
+    "right": 0.7933130860328674,
+    "photos": 329
+   },
+   {
+    "sure": 0.9509680271148682,
+    "right": 0.9408397078514099,
+    "photos": 524
+   }
+  ],
+  "other": [
+   {
+    "sure": 0.07442057877779007,
+    "right": 0.05263157933950424,
+    "photos": 19
+   },
+   {
+    "sure": 0.1488892138004303,
+    "right": 0.1975308656692505,
+    "photos": 81
+   },
+   {
+    "sure": 0.24856795370578766,
+    "right": 0.19512194395065308,
+    "photos": 82
+   },
+   {
+    "sure": 0.34540119767189026,
+    "right": 0.29870128631591797,
+    "photos": 77
+   },
+   {
+    "sure": 0.4433799684047699,
+    "right": 0.3529411852359772,
+    "photos": 68
+   },
+   {
+    "sure": 0.5441489219665527,
+    "right": 0.523809552192688,
+    "photos": 63
+   },
+   {
+    "sure": 0.6510749459266663,
+    "right": 0.3962264060974121,
+    "photos": 53
+   },
+   {
+    "sure": 0.7454602718353271,
+    "right": 0.5507246255874634,
+    "photos": 69
+   },
+   {
+    "sure": 0.8567047715187073,
+    "right": 0.7472527623176575,
+    "photos": 91
+   },
+   {
+    "sure": 0.9586392641067505,
+    "right": 0.8920863270759583,
+    "photos": 139
+   }
+  ]
+ },
+ "calibration_error": {
+  "known": 0.041545614124399936,
+  "daily": 0.029690743563315677,
+  "other": 0.08883877574513864
+ },
+ "test": {
+  "finetuned": {
+   "commons": {
+    "photos": 208,
+    "foods": 101,
+    "top1": 23.08,
+    "top3": 37.5,
+    "top5": 45.19,
+    "top1_mean_over_foods": 23.94,
+    "kcal100_mean_error": 80.31,
+    "kcal100_within_20_percent": 43.75
+   },
+   "food101": {
+    "photos": 25250,
+    "foods": 101,
+    "top1": 80.17,
+    "top3": 91.71,
+    "top5": 94.77,
+    "top1_mean_over_foods": 80.17,
+    "kcal100_mean_error": 16.66,
+    "kcal100_within_20_percent": 87.77
+   },
+   "food5k": {
+    "photos": 153,
+    "foods": 1,
+    "top1": 90.85,
+    "top3": 96.08,
+    "top5": 96.73,
+    "top1_mean_over_foods": 90.85,
+    "kcal100_mean_error": 21.16,
+    "kcal100_within_20_percent": 91.5
+   },
+   "foodrec22": {
+    "photos": 1484,
+    "foods": 183,
+    "top1": 53.57,
+    "top3": 74.93,
+    "top5": 81.47,
+    "top1_mean_over_foods": 43.0,
+    "kcal100_mean_error": 50.76,
+    "kcal100_within_20_percent": 66.71
+   },
+   "fruits262": {
+    "photos": 3788,
+    "foods": 44,
+    "top1": 83.08,
+    "top3": 95.04,
+    "top5": 97.47,
+    "top1_mean_over_foods": 82.67,
+    "kcal100_mean_error": 5.87,
+    "kcal100_within_20_percent": 90.21
+   },
+   "indian": {
+    "photos": 686,
+    "foods": 20,
+    "top1": 81.34,
+    "top3": 92.86,
+    "top5": 96.65,
+    "top1_mean_over_foods": 78.74,
+    "kcal100_mean_error": 16.06,
+    "kcal100_within_20_percent": 89.21
+   },
+   "indofood12": {
+    "photos": 77,
+    "foods": 11,
+    "top1": 80.52,
+    "top3": 92.21,
+    "top5": 94.81,
+    "top1_mean_over_foods": 83.38,
+    "kcal100_mean_error": 15.55,
+    "kcal100_within_20_percent": 89.61
+   },
+   "indofood13": {
+    "photos": 612,
+    "foods": 13,
+    "top1": 78.59,
+    "top3": 91.67,
+    "top5": 95.1,
+    "top1_mean_over_foods": 78.87,
+    "kcal100_mean_error": 11.37,
+    "kcal100_within_20_percent": 90.36
+   },
+   "indofood25": {
+    "photos": 303,
+    "foods": 21,
+    "top1": 49.5,
+    "top3": 61.06,
+    "top5": 65.68,
+    "top1_mean_over_foods": 50.11,
+    "kcal100_mean_error": 38.25,
+    "kcal100_within_20_percent": 62.71
+   },
+   "indofood5": {
+    "photos": 635,
+    "foods": 5,
+    "top1": 89.45,
+    "top3": 95.59,
+    "top5": 96.85,
+    "top1_mean_over_foods": 87.76,
+    "kcal100_mean_error": 6.28,
+    "kcal100_within_20_percent": 93.54
+   },
+   "isia500": {
+    "photos": 17239,
+    "foods": 220,
+    "top1": 67.85,
+    "top3": 84.66,
+    "top5": 89.12,
+    "top1_mean_over_foods": 68.17,
+    "kcal100_mean_error": 24.2,
+    "kcal100_within_20_percent": 80.72
+   },
+   "jajanan6": {
+    "photos": 161,
+    "foods": 6,
+    "top1": 86.34,
+    "top3": 96.27,
+    "top5": 96.89,
+    "top1_mean_over_foods": 86.05,
+    "kcal100_mean_error": 9.08,
+    "kcal100_within_20_percent": 93.17
+   },
+   "malaysia11": {
+    "photos": 1029,
+    "foods": 11,
+    "top1": 74.05,
+    "top3": 87.27,
+    "top5": 90.57,
+    "top1_mean_over_foods": 74.57,
+    "kcal100_mean_error": 18.8,
+    "kcal100_within_20_percent": 84.26
+   },
+   "padang9": {
+    "photos": 88,
+    "foods": 9,
+    "top1": 73.86,
+    "top3": 86.36,
+    "top5": 90.91,
+    "top1_mean_over_foods": 73.96,
+    "kcal100_mean_error": 17.01,
+    "kcal100_within_20_percent": 82.95
+   },
+   "snacks": {
+    "photos": 697,
+    "foods": 74,
+    "top1": 76.47,
+    "top3": 87.09,
+    "top5": 90.39,
+    "top1_mean_over_foods": 77.91,
+    "kcal100_mean_error": 26.45,
+    "kcal100_within_20_percent": 83.64
+   },
+   "soto6": {
+    "photos": 470,
+    "foods": 5,
+    "top1": 85.11,
+    "top3": 96.17,
+    "top5": 97.23,
+    "top1_mean_over_foods": 85.66,
+    "kcal100_mean_error": 9.35,
+    "kcal100_within_20_percent": 88.09
+   },
+   "uec256": {
+    "photos": 2240,
+    "foods": 140,
+    "top1": 71.61,
+    "top3": 86.83,
+    "top5": 91.03,
+    "top1_mean_over_foods": 68.88,
+    "kcal100_mean_error": 19.77,
+    "kcal100_within_20_percent": 83.26
+   },
+   "vietnam30": {
+    "photos": 562,
+    "foods": 5,
+    "top1": 85.41,
+    "top3": 93.77,
+    "top5": 95.2,
+    "top1_mean_over_foods": 85.54,
+    "kcal100_mean_error": 6.44,
+    "kcal100_within_20_percent": 92.53
+   },
+   "worldcuisines": {
+    "photos": 496,
+    "foods": 170,
+    "top1": 50.81,
+    "top3": 66.94,
+    "top5": 70.36,
+    "top1_mean_over_foods": 51.2,
+    "kcal100_mean_error": 39.34,
+    "kcal100_within_20_percent": 70.36
+   },
+   "all": {
+    "photos": 56178,
+    "foods": 631,
+    "top1": 74.98,
+    "top3": 88.54,
+    "top5": 92.11,
+    "top1_mean_over_foods": 61.41,
+    "kcal100_mean_error": 19.63,
+    "kcal100_within_20_percent": 84.65
+   },
+   "food101_known_list": {
+    "photos": 25250,
+    "foods": 101,
+    "top1": 83.81,
+    "top3": 94.1,
+    "top5": 96.51,
+    "top1_mean_over_foods": 83.81
+   },
+   "food_called_not_food_percent": 0.03
+  },
+  "mixed": {
+   "commons": {
+    "photos": 208,
+    "foods": 101,
+    "top1": 25.48,
+    "top3": 42.79,
+    "top5": 49.52,
+    "top1_mean_over_foods": 27.24,
+    "kcal100_mean_error": 78.0,
+    "kcal100_within_20_percent": 44.71
+   },
+   "food101": {
+    "photos": 25250,
+    "foods": 101,
+    "top1": 79.96,
+    "top3": 91.56,
+    "top5": 94.62,
+    "top1_mean_over_foods": 79.96,
+    "kcal100_mean_error": 16.88,
+    "kcal100_within_20_percent": 87.67
+   },
+   "food5k": {
+    "photos": 153,
+    "foods": 1,
+    "top1": 90.2,
+    "top3": 96.08,
+    "top5": 96.73,
+    "top1_mean_over_foods": 90.2,
+    "kcal100_mean_error": 23.75,
+    "kcal100_within_20_percent": 90.85
+   },
+   "foodrec22": {
+    "photos": 1484,
+    "foods": 183,
+    "top1": 54.18,
+    "top3": 73.92,
+    "top5": 81.0,
+    "top1_mean_over_foods": 44.01,
+    "kcal100_mean_error": 50.75,
+    "kcal100_within_20_percent": 67.18
+   },
+   "fruits262": {
+    "photos": 3788,
+    "foods": 44,
+    "top1": 83.05,
+    "top3": 95.01,
+    "top5": 97.41,
+    "top1_mean_over_foods": 82.66,
+    "kcal100_mean_error": 5.99,
+    "kcal100_within_20_percent": 90.18
+   },
+   "indian": {
+    "photos": 686,
+    "foods": 20,
+    "top1": 81.34,
+    "top3": 92.86,
+    "top5": 96.5,
+    "top1_mean_over_foods": 79.2,
+    "kcal100_mean_error": 16.46,
+    "kcal100_within_20_percent": 89.07
+   },
+   "indofood12": {
+    "photos": 77,
+    "foods": 11,
+    "top1": 85.71,
+    "top3": 92.21,
+    "top5": 96.1,
+    "top1_mean_over_foods": 87.32,
+    "kcal100_mean_error": 9.43,
+    "kcal100_within_20_percent": 92.21
+   },
+   "indofood13": {
+    "photos": 612,
+    "foods": 13,
+    "top1": 78.59,
+    "top3": 91.67,
+    "top5": 94.77,
+    "top1_mean_over_foods": 78.83,
+    "kcal100_mean_error": 11.73,
+    "kcal100_within_20_percent": 90.03
+   },
+   "indofood25": {
+    "photos": 303,
+    "foods": 21,
+    "top1": 47.52,
+    "top3": 60.73,
+    "top5": 65.02,
+    "top1_mean_over_foods": 48.49,
+    "kcal100_mean_error": 40.49,
+    "kcal100_within_20_percent": 61.06
+   },
+   "indofood5": {
+    "photos": 635,
+    "foods": 5,
+    "top1": 88.66,
+    "top3": 95.75,
+    "top5": 96.85,
+    "top1_mean_over_foods": 87.07,
+    "kcal100_mean_error": 7.15,
+    "kcal100_within_20_percent": 92.76
+   },
+   "isia500": {
+    "photos": 17239,
+    "foods": 220,
+    "top1": 67.59,
+    "top3": 84.51,
+    "top5": 88.89,
+    "top1_mean_over_foods": 67.94,
+    "kcal100_mean_error": 24.5,
+    "kcal100_within_20_percent": 80.49
+   },
+   "jajanan6": {
+    "photos": 161,
+    "foods": 6,
+    "top1": 86.34,
+    "top3": 95.03,
+    "top5": 97.52,
+    "top1_mean_over_foods": 86.05,
+    "kcal100_mean_error": 9.08,
+    "kcal100_within_20_percent": 93.17
+   },
+   "malaysia11": {
+    "photos": 1029,
+    "foods": 11,
+    "top1": 73.18,
+    "top3": 87.07,
+    "top5": 90.18,
+    "top1_mean_over_foods": 73.72,
+    "kcal100_mean_error": 18.72,
+    "kcal100_within_20_percent": 84.06
+   },
+   "padang9": {
+    "photos": 88,
+    "foods": 9,
+    "top1": 73.86,
+    "top3": 86.36,
+    "top5": 92.05,
+    "top1_mean_over_foods": 73.96,
+    "kcal100_mean_error": 17.03,
+    "kcal100_within_20_percent": 82.95
+   },
+   "snacks": {
+    "photos": 697,
+    "foods": 74,
+    "top1": 78.05,
+    "top3": 87.37,
+    "top5": 90.96,
+    "top1_mean_over_foods": 79.74,
+    "kcal100_mean_error": 24.41,
+    "kcal100_within_20_percent": 85.22
+   },
+   "soto6": {
+    "photos": 470,
+    "foods": 5,
+    "top1": 84.89,
+    "top3": 95.53,
+    "top5": 97.23,
+    "top1_mean_over_foods": 85.52,
+    "kcal100_mean_error": 9.56,
+    "kcal100_within_20_percent": 87.87
+   },
+   "uec256": {
+    "photos": 2240,
+    "foods": 140,
+    "top1": 72.77,
+    "top3": 87.14,
+    "top5": 91.12,
+    "top1_mean_over_foods": 70.24,
+    "kcal100_mean_error": 18.96,
+    "kcal100_within_20_percent": 83.88
+   },
+   "vietnam30": {
+    "photos": 562,
+    "foods": 5,
+    "top1": 84.88,
+    "top3": 93.77,
+    "top5": 95.02,
+    "top1_mean_over_foods": 84.89,
+    "kcal100_mean_error": 6.92,
+    "kcal100_within_20_percent": 91.99
+   },
+   "worldcuisines": {
+    "photos": 496,
+    "foods": 170,
+    "top1": 51.41,
+    "top3": 67.54,
+    "top5": 71.37,
+    "top1_mean_over_foods": 51.89,
+    "kcal100_mean_error": 39.85,
+    "kcal100_within_20_percent": 70.97
+   },
+   "all": {
+    "photos": 56178,
+    "foods": 631,
+    "top1": 74.86,
+    "top3": 88.43,
+    "top5": 91.98,
+    "top1_mean_over_foods": 62.75,
+    "kcal100_mean_error": 19.8,
+    "kcal100_within_20_percent": 84.57
+   },
+   "food101_known_list": {
+    "photos": 25250,
+    "foods": 101,
+    "top1": 83.79,
+    "top3": 94.1,
+    "top5": 96.51,
+    "top1_mean_over_foods": 83.79
+   },
+   "food_called_not_food_percent": 0.02
+  }
+ },
+ "training": {
+  "model": "EfficientNet-B0, ImageNet weights",
+  "photos": 341747,
+  "foods": 672,
+  "lr": 0.0003,
+  "batch": 256,
+  "names": "en+id",
+  "history": [
+   {
+    "epoch": 1,
+    "train_loss": 3.9768157026757005,
+    "train_top1": 38.05753373313343,
+    "val_top1": null,
+    "val_top3": null,
+    "val_top5": null,
+    "val_top1_mean_over_foods": null,
+    "minutes": 10.311532843112946,
+    "scale": 48.16936492919922
+   },
+   {
+    "epoch": 2,
+    "train_loss": 2.520800608923768,
+    "train_top1": 60.34072807346327,
+    "val_top1": null,
+    "val_top3": null,
+    "val_top5": null,
+    "val_top1_mean_over_foods": null,
+    "minutes": 20.18210640748342,
+    "scale": 58.94173812866211
+   },
+   {
+    "epoch": 3,
+    "train_loss": 2.3216964029658143,
+    "train_top1": 65.11666041979011,
+    "val_top1": null,
+    "val_top3": null,
+    "val_top5": null,
+    "val_top1_mean_over_foods": null,
+    "minutes": 30.02098588148753,
+    "scale": 67.85472869873047
+   },
+   {
+    "epoch": 4,
+    "train_loss": 2.2049345159637874,
+    "train_top1": 68.38397207646177,
+    "val_top1": null,
+    "val_top3": null,
+    "val_top5": null,
+    "val_top1_mean_over_foods": null,
+    "minutes": 39.851575859387715,
+    "scale": 75.64834594726562
+   },
+   {
+    "epoch": 5,
+    "train_loss": 2.106553911626607,
+    "train_top1": 71.0334285982009,
+    "val_top1": null,
+    "val_top3": null,
+    "val_top5": null,
+    "val_top1_mean_over_foods": null,
+    "minutes": 49.65081054766973,
+    "scale": 82.82768249511719
+   },
+   {
+    "epoch": 6,
+    "train_loss": 2.0471244958387143,
+    "train_top1": 72.70427286356822,
+    "val_top1": null,
+    "val_top3": null,
+    "val_top5": null,
+    "val_top1_mean_over_foods": null,
+    "minutes": 59.418622243404386,
+    "scale": 87.61876678466797
+   },
+   {
+    "epoch": 7,
+    "train_loss": 2.0106278153016293,
+    "train_top1": 73.72388024737631,
+    "val_top1": null,
+    "val_top3": null,
+    "val_top5": null,
+    "val_top1_mean_over_foods": null,
+    "minutes": 69.149593993028,
+    "scale": 89.81124877929688
+   },
+   {
+    "epoch": 8,
+    "train_loss": 2.004973073949342,
+    "train_top1": 73.96516585457272,
+    "val_top1": 68.11,
+    "val_top3": 83.94,
+    "val_top5": 88.06,
+    "val_top1_mean_over_foods": 60.13,
+    "minutes": 78.88747899134954,
+    "scale": 90.22460174560547
+   }
+  ]
+ }
+}
