@@ -354,7 +354,7 @@ def train(a) -> None:
     size = MODELS[a.model][1]
     if rank == 0:
         pretrained(a.model, a.names, dev)  # download once
-        seen = read(va, size, a.workers)
+        va_photos = read(va, size, a.workers)
     if ddp:
         dist.barrier()
     model = pretrained(a.model, a.names, dev, drop=0.1).to(dev)
@@ -403,7 +403,7 @@ def train(a) -> None:
             total, right, seen = total + loss.item() * len(y), right + int((z.argmax(1) == y).sum()), seen + len(y)
         if rank == 0:
             model.eval()
-            ids = run(model, seen, dev)[0]
+            ids = run(model, va_photos, dev)[0]
             history.append({"epoch": epoch, "train_loss": total / seen, "train_top1": right / seen * 100, **{f"val_{k}": v for k, v in score(ids, va.y.values).items() if k.startswith("top")},
                             "minutes": (time.time() - start) / 60, "scale": model.log_scale.exp().item()})
             print({k: round(v, 3) for k, v in history[-1].items()}, flush=True)
