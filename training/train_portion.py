@@ -268,6 +268,7 @@ def test(model, data, dev) -> tuple[dict, torch.Tensor]:
 
 
 def run(name, data, weights, epochs, device) -> None:
+    torch.set_num_threads(1)        # a forked process must not wait for the threads of its parent
     dev = torch.device(device)
     model, r = train(name, data, weights, epochs, dev)
     more, phone = test(model, data, dev)
