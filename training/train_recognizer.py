@@ -462,8 +462,10 @@ def evaluate(a) -> None:
     def state(encoder: float, share: float, few: float, removed: float) -> dict:
         return {**mix(encoder), "foods": food_vectors(share, few), "bias": -removed * head_start}
 
-    # Validation photos from the same sources as the training photos, and photos from elsewhere. Both count the same
-    sets = {"known": sample(d[d.split == "val"], 25), "other": d[d.split == "other"].reset_index(drop=True)}
+    # Three kinds of validation photos that count the same: all foods about equally often, foods cut out of everyday
+    # meals as often as people ate them (much water, coffee and bread), and photos from collections without training photos
+    va = d[d.split == "val"]
+    sets = {"known": sample(va, 25), "daily": va[va.source == "foodrec22"].reset_index(drop=True), "other": d[d.split == "other"].reset_index(drop=True)}
     sets = {n: s for n, s in sets.items() if len(s)}
     photos, truth = {n: read(s, size, a.workers) for n, s in sets.items()}, {n: torch.tensor(s.y.values) for n, s in sets.items()}
     cnn, rows, vectors = a.model == "cnn", [], {}               # the CNN has no names to mix with, only the head start is left to choose
@@ -482,8 +484,8 @@ def evaluate(a) -> None:
                     per_food = torch.zeros(len(foods), device=dev).index_add_(0, y, hit) / torch.bincount(y, minlength=len(foods))
                     row[n], row[n + "_mean_over_foods"] = round(hit.mean().item() * 100, 2), round(per_food.nanmean().item() * 100, 2)
                 rows.append(row)
-        print(encoder, max((r for r in rows if r["encoder"] == encoder), key=lambda r: sum(r[n] + r[n + "_mean_over_foods"] for n in sets)), flush=True)
-    best_for = lambda *names: max(rows, key=lambda r: sum(r[n] + r[n + "_mean_over_foods"] for n in names))
+        print(encoder, max((r for r in rows if r["encoder"] == encoder), key=lambda r: sum(r[n] for n in sets)), flush=True)
+    best_for = lambda *names: max(rows, key=lambda r: sum(r[n] for n in names))
     settings = lambda r: (r["encoder"], r["foods"], r["few"], r["head_start_removed"])
     best, only_known = best_for(*sets), best_for("known") if "known" in sets else best_for(*sets)
     print("chosen:", best, "| with photos of the known sources only:", only_known, flush=True)
