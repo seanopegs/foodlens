@@ -1,1 +1,1 @@
-"""FoodLens: food image recognition on Food-101."""
+"""FoodLens: from a photo of a meal to its calories and nutrition."""

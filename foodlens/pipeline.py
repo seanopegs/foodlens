@@ -24,14 +24,14 @@ Box = tuple[float, float, float, float]     # left, top, right, bottom, from 0 t
 @dataclass
 class Settings:
     """Chosen on validation photos with training/evaluate_app.py."""
-    detect: float = 0.25        # smallest detector score that counts as food
+    detect: float = 0.3         # smallest detector score that counts as food
     tiny: float = 0.004         # boxes smaller than this share of the photo are ignored
-    nothing: float = 0.5        # a box shows no food when the recogniser is this sure of it
-    one_dish: float = 0.75      # the photo as a whole is one dish when the recogniser is this sure
-    inside: float = 0.8         # a box is part of another one when this share of it lies inside
+    nothing: float = 0.2        # a box shows no food when the recogniser is this sure of it
+    one_dish: float = 0.9       # the photo as a whole is one dish when the recogniser is this sure
+    inside: float = 0.9         # a box is part of another one when this share of it lies inside
     most: int = 10              # never list more items than this
     portion: float = 0.5        # how much the portion model may move the usual serving (0 = not at all)
-    scale: float = 1.0          # the answer of the portion model is multiplied by this
+    scale: float = 1.5          # the answer of the portion model is multiplied by this
     drinks: bool = False        # does the portion model count and change drinks as well?
 
 

@@ -14,7 +14,10 @@ const el = (tag, props = {}, ...children) => {
 };
 
 let foods = new Map();     // id -> food
-let items = [];            // what is on the plate: {id, g, box, guesses}
+let known = [];            // the foods that the app can recognise
+let others = [];           // the rest of the nutrition tables, only for the search
+let items = [];            // what is on the plate: {id, g, box, guesses, typed}
+let usual = 1;             // how much of a weight comes from the usual serving (1 = all) and not from the photo
 let bitmap = null;         // the photo as shown
 let lang = "en";
 let request = 0;           // number of the newest photo, older answers are ignored
@@ -78,6 +81,7 @@ async function open(file) {
     const found = await answer.json();
     if (mine !== request) return;
     items = found.items.map(i => ({id: i.guesses[0].id, g: i.g, box: i.box, guesses: i.guesses}));
+    usual = found.usual;
     show("done");
     draw();
   } catch (error) {
@@ -103,6 +107,7 @@ function show(view) {
 function amount(food, grams) {
   // "1 plate" and 1.5 x the usual weight -> "1½ plates"
   const [, count, rest] = /^([\d/.]+)\s+(.*)$/.exec(food.serving) || [0, "1", "portion"];
+  if (rest === "g") return "";      // the source does not say how large a serving is
   const [a, b] = count.split("/");
   let unit = rest.replace(/\s*\(.*$/, "").replace(/ (with|sliced).*$/, "");
   const usual = b ? a / b : +a;
@@ -170,6 +175,7 @@ function row(item, index) {
     // about a tenth of a serving, in round numbers
     const size = food.g >= 150 ? 25 : food.g >= 40 ? 10 : food.g >= 15 ? 5 : 1;
     item.g = Math.max(size, Math.round(item.g / size + way) * size);
+    item.typed = true;
     update();
     drawTotals();
   };
@@ -177,6 +183,7 @@ function row(item, index) {
     const g = Number(field.value);
     if (!(g > 0)) return;
     item.g = Math.min(5000, g);
+    item.typed = true;
     update(true);
     drawTotals();
   });
@@ -222,8 +229,12 @@ function drawBoxes() {
 }
 
 function change(item, id) {
-  // the weight comes from the photo, so it stays; items added by hand get the usual serving
-  if (!item.box && !item.guesses) item.g = foods.get(id).g;
+  // the part of the weight that comes from the photo stays, the usual serving changes; a weight set by hand is kept
+  const before = foods.get(item.id), after = foods.get(id);
+  if (!item.typed) {
+    const g = item.guesses ? item.g * (after.g / before.g) ** usual : after.g;
+    item.g = g >= 20 ? 5 * Math.round(g / 5) : Math.max(1, Math.round(g));
+  }
   item.id = id;
   draw();
 }
@@ -234,15 +245,16 @@ function change(item, id) {
 const plain = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
 function find(query) {
-  const words = plain(query).split(/\s+/).filter(Boolean);
-  const hits = [];
-  for (const food of foods.values()) {
-    if (!words.every(w => food.words.includes(w))) continue;
-    const own = plain(nameOf(food)), other = plain(otherName(food)), q = words.join(" ");
-    const place = [own === q || other === q, own.startsWith(q), other.startsWith(q), ` ${own}`.includes(` ${q}`), ` ${other}`.includes(` ${q}`)];
-    hits.push([place.indexOf(true) + 1 || 9, own.length, food]);
-  }
-  return hits.sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, 40).map(h => h[2]);
+  const words = plain(query).split(/[^a-z0-9]+/).filter(Boolean), q = words.join(" ");
+  const having = (list, before) => list.filter(food => words.every(w => food.words.includes(before + w)));
+  const place = food => {
+    const own = plain(nameOf(food)), other = plain(otherName(food));
+    return [own === q || other === q, own.startsWith(q), other.startsWith(q), ` ${own}`.includes(` ${q}`), ` ${other}`.includes(` ${q}`), true].indexOf(true);
+  };
+  const sorted = hits => hits.map(food => [place(food), nameOf(food).length, food]).sort((x, y) => x[0] - y[0] || x[1] - y[1]).map(h => h[2]);
+  // words that begin with the typed letters, first on the short list and then in the full tables
+  const hits = [...sorted(having(known, " ")), ...sorted(having(others, " "))];
+  return (hits.length ? hits : sorted(having([...known, ...others], ""))).slice(0, 60);
 }
 
 function pick(item) {
@@ -266,12 +278,12 @@ function list() {
   let rows;
   if (query) rows = find(query).map(f => [f]);
   else if (editing?.guesses) rows = editing.guesses.map(g => [foods.get(g.id), g.p]);
-  else rows = [...foods.values()].filter(f => f.kind === "extra").map(f => [f]);
+  else rows = known.filter(f => f.kind === "extra").map(f => [f]);
   $("choices").replaceChildren(...rows.map(([food, p], i) => {
     const li = el("li", {role: "option", id: `choice${i}`, onclick: () => choose(food.id)},
       el("span", {className: "own", textContent: nameOf(food)}),
       el("span", {className: "other", textContent: plain(otherName(food)) === plain(nameOf(food)) ? "" : otherName(food)}),
-      el("span", {className: "info", textContent: p === undefined ? `${amount(food, food.g)}, ${number(food.n.kcal * food.g / 100)} ${t("kcal")}` : `${p > 0.99 ? ">99" : p < 0.01 ? "<1" : Math.round(p * 100)}%`}));
+      el("span", {className: "info", textContent: p === undefined ? `${amount(food, food.g) || food.serving}, ${number(food.n.kcal * food.g / 100)} ${t("kcal")}` : `${p > 0.99 ? ">99" : p < 0.01 ? "<1" : Math.round(p * 100)}%`}));
     if (p !== undefined) li.style.setProperty("--share", `${p * 100}%`);
     return li;
   }));
@@ -358,16 +370,22 @@ window.addEventListener("drop", event => {
 
 // --- start ----------------------------------------------------------------------------------
 
+async function table(url) {
+  const list = (await (await fetch(url)).json()).map(f => ({...f, words: ` ${plain(`${f.name} ${f.nama} ${f.synonyms}`).replace(/[^a-z0-9]+/g, " ")}`}));
+  for (const food of list) foods.set(food.id, food);
+  return list;
+}
+
 async function start() {
   setLanguage(firstLanguage());
   $("samples").replaceChildren(...SAMPLES.map((name, i) => {
-    const img = el("img", {src: `samples/${name}`, alt: "", loading: "lazy", onerror: () => li.remove()});
+    const img = el("img", {src: `samples/${name}`, alt: "", onerror: () => li.remove()});
     const li = el("li", {}, el("button", {type: "button", ariaLabel: `${t("samples")} ${i + 1}`, onclick: async () => open(await (await fetch(img.src)).blob())}, img));
     return li;
   }));
   try {
-    const all = await (await fetch("api/foods")).json();
-    foods = new Map(all.map(f => [f.id, {...f, words: plain(`${f.name} ${f.nama} ${f.synonyms}`)}]));
+    known = await table("api/foods");
+    others = await table("api/foods/more");
   } catch {
     say(t("offline"));
   }

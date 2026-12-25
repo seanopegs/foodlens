@@ -1,4 +1,7 @@
-"""Build nutrition/foods.csv: nutrition per 100 g and a typical serving for every label.
+"""Build the two nutrition tables of the app.
+
+* foods.csv: nutrition per 100 g and a typical serving for every food that the app can recognise.
+* more_foods.csv: everything else in the two sources, for the search box.
 
 Usage:
     python nutrition/build_foods.py <FNDDS csv folder> <TKPI csv file>
@@ -54,7 +57,7 @@ def load_tkpi(path: Path, wanted: set[str]) -> dict[str, dict]:
             for k in missing:
                 rest = values["kcal"] - sum(share[m] * (values[m] or 0) for m in share if m != k)
                 values[k] = max(0.0, rest / share[k]) if len(missing) == 1 else 0.0
-            if missing:
+            if missing and len(wanted) < 1000:
                 print(f"TKPI {r['Kode']} {r['Nama']}: {', '.join(missing)} not analysed, derived from energy")
             out[r["Kode"]] = {"name": r["Nama"], **values}
     return out
@@ -67,6 +70,39 @@ def parse(sources: str) -> list[tuple[str, str, float]]:
         table, _, code = ref.partition(":")
         parts.append((table, code, float(grams)))
     return parts
+
+
+def portions(folder: Path) -> dict[str, float]:
+    """The weight that FNDDS uses when somebody does not say how much they ate."""
+    out: dict[str, float] = {}
+    for r in rows(folder / "food_portion.csv"):
+        grams = float(r["gram_weight"] or 0)
+        if grams > 0 and (r["fdc_id"] not in out or r["portion_description"] == "Quantity not specified"):
+            out[r["fdc_id"]] = grams
+    return out
+
+
+def more_foods(folder: Path, tkpi_csv: Path, used: set[tuple[str, str]]) -> None:
+    """Every food of FNDDS and TKPI that foods.csv does not have, without baby food."""
+    names = {r["wweia_food_category"]: r["wweia_food_category_description"] for r in rows(folder / "wweia_food_category.csv")}
+    baby = {r["fdc_id"] for r in rows(folder / "survey_fndds_food.csv")
+            if names.get(r["wweia_category_number"], "").startswith(("Baby", "Formula", "Human milk"))}
+    usual, out = portions(folder), []
+    everything = {r["fdc_id"] for r in rows(folder / "food.csv")} - baby
+    for code, f in load_fndds(folder, everything).items():
+        if ("FNDDS", code) not in used and "kcal" in f:
+            out.append([f"fndds_{code}", "", f["name"], "FNDDS", round(usual.get(code, 100)), f])
+    for code, f in load_tkpi(tkpi_csv, {r["Kode"] for r in rows(tkpi_csv) if r["Energy"]}).items():
+        energy = 4 * f["protein"] + 4 * f["carbs"] + 9 * f["fat"]
+        if ("TKPI", code) not in used and abs(energy - f["kcal"]) <= max(25, 0.3 * f["kcal"]):      # the rest has typing errors
+            nama, _, english = f["name"].partition(" (")
+            out.append([f"tkpi_{code}", nama.strip(), english.rstrip(") ").strip(), "TKPI", "", f])
+    with open(HERE / "more_foods.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow("label,nama,name_en,sumber,porsi_g,kkal_100g,protein_100g,karbo_100g,lemak_100g,serat_100g,natrium_mg_100g".split(","))
+        w.writerows([*row, *("" if v.get(k) is None else round(v[k], 1) for k in ("kcal", "protein", "carbs", "fat", "fiber", "sodium"))]
+                    for *row, v in sorted(out, key=lambda r: r[0]))
+    print(f"wrote more_foods.csv: {sum(r[3] == 'FNDDS' for r in out)} foods from FNDDS, {sum(r[3] == 'TKPI' for r in out)} from TKPI")
 
 
 def main(fndds_dir: str, tkpi_csv: str) -> None:
@@ -103,6 +139,7 @@ def main(fndds_dir: str, tkpi_csv: str) -> None:
         w.writerows(out)
     print(f"wrote foods.csv: {len(out)} labels, {sum(r['kind'] == 'drink' for r in labels)} drinks")
     print(f"energy does not match the macros ({len(suspicious)}):", *suspicious, sep="\n  ")
+    more_foods(Path(fndds_dir), Path(tkpi_csv), {(parts[0][0], parts[0][1]) for r in labels if r["match"] == "exact" and len(parts := recipes[r["label"]]) == 1})
 
 
 if __name__ == "__main__":
