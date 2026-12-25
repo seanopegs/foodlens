@@ -31,7 +31,8 @@ class Settings:
     inside: float = 0.8         # a box is part of another one when this share of it lies inside
     most: int = 10              # never list more items than this
     portion: float = 0.5        # how much the portion model may move the usual serving (0 = not at all)
-    scale: float = 1.0          # the portion model reads too low on phone photos, its answer is multiplied by this
+    scale: float = 1.0          # the answer of the portion model is multiplied by this
+    drinks: bool = False        # does the portion model count and change drinks as well?
 
 
 @dataclass
@@ -154,11 +155,12 @@ class FoodLens:
         for it in items:
             food, n = self.foods[it.label], len(it.boxes)
             it.grams = food.grams * (max(n / pieces(food), 0.5) if n > 1 else 1)
-        s, solid = self.settings, [it for it in items if self.foods[it.label].kind != "drink"]
-        if solid and total and s.portion > 0:
-            size = s.scale * total / sum(it.grams for it in solid)
+        s = self.settings
+        counted = [it for it in items if s.drinks or self.foods[it.label].kind != "drink"]
+        if counted and total and s.portion > 0:
+            size = s.scale * total / sum(it.grams for it in counted)
             factor = min(2.5, max(0.4, size ** s.portion))
-            for it in solid:
+            for it in counted:
                 it.grams *= factor
         for it in items:
             step = 5 if it.grams >= 20 else 1

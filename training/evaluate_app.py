@@ -14,6 +14,7 @@ No test photo was used for training:
 * several foods: Food Recognition 2022 (a box per item) and UEC-Food256 (a box per dish)
 * no food at all: Food-5K
 * weighed food: NutritionVerse-Real (phone photos) and Nutrition5k (camera above the plate)
+* real meals: SNAPMe, phone photos of people who also kept a food diary
 """
 from __future__ import annotations
 
@@ -61,6 +62,7 @@ class Photo:
     items: list[dict] = field(default_factory=list)     # label (None = not on our list), box in pixels, skip
     grams: float | None = None
     kcal: float | None = None
+    day: str | None = None
 
 
 # --- the photos ---------------------------------------------------------------------------
@@ -174,6 +176,12 @@ def phone() -> list[Photo]:
     return out
 
 
+def diary() -> list[Photo]:
+    from snapme import meals as real_meals, open_photo
+    return [Photo("diary", m.split, m.photo.stem, lambda m=m: open_photo(m), [{"label": None, **f} for f in m.foods], m.grams, m.kcal, m.day)
+            for m in real_meals() if m.split != "train"]
+
+
 def rig() -> list[Photo]:
     from train_portion import get
     truth = {}
@@ -200,7 +208,7 @@ def look(args) -> None:
     start = time.time()
     log = lambda *a: print(f"[{(time.time() - start) / 60:5.1f} min]", *a, flush=True)
     photos: list[Photo] = []
-    for name, get_photos in (("no_food", no_food), ("phone", phone), ("rig", rig), ("trays", lambda: trays(maps)), ("meals", lambda: meals(maps)),
+    for name, get_photos in (("no_food", no_food), ("diary", diary), ("phone", phone), ("rig", rig), ("trays", lambda: trays(maps)), ("meals", lambda: meals(maps)),
                              ("indonesian", lambda: indonesian(maps)), ("world", world), ("food101", lambda: food101(maps))):
         if args.groups and name not in args.groups:
             continue
@@ -238,7 +246,7 @@ def look(args) -> None:
                 for x in p.items:
                     b = x.get("box")
                     items.append({**x, "box": b and (b[0] / w, b[1] / h, b[2] / w, b[3] / h)})
-                seen.append({"group": p.group, "split": p.split, "key": p.key, "items": items, "grams": p.grams, "kcal": p.kcal,
+                seen.append({"group": p.group, "split": p.split, "key": p.key, "items": items, "grams": p.grams, "kcal": p.kcal, "day": p.day,
                              "boxes": s.boxes, "scores": s.scores, "foods": s.foods.half().numpy(), "nothing": s.nothing.numpy(),
                              "portion": {n: m.predict_grams(im) for n, m in portion.items()}})
             if i % 640 == 0:
@@ -309,11 +317,23 @@ def several(photos, answers) -> dict:
 def weights(photos, answers, foods) -> dict:
     """Weight and calories of everything on the photo."""
     g, k = np.array([p["grams"] for p in photos]), np.array([p["kcal"] for p in photos])
-    pg = np.array([sum(it.grams for it in items) for items in answers])
-    pk = np.array([sum(foods[it.label].nutrition(it.grams)["kcal"] for it in items) for items in answers])
-    e = lambda p, y: {"mae": float(abs(p - y).mean()), "mae_percent": float(abs(p - y).mean() / y.mean() * 100),
-                      "median_error_percent": float(np.median(abs(p - y) / np.maximum(y, 1)) * 100), "bias": float((p - y).mean())}
-    return {"photos": len(photos), "grams": e(pg, g), "kcal": e(pk, k)}
+    pg = np.array([sum(it.grams for it in items) for items in answers], dtype=float)
+    pk = np.array([sum(foods[it.label].nutrition(it.grams)["kcal"] for it in items) for items in answers], dtype=float)
+    r = {"photos": len(photos), "grams": errors(pg, g), "kcal": errors(pk, k)}
+    x, y = 100 * pk / np.maximum(pg, 1), 100 * k / g        # calories per 100 g: was the right kind of food named?
+    r["same_calories_per_100_g"] = float((abs(x - y) <= np.maximum(0.2 * y, 10)).mean())
+    if photos[0].get("day"):                                # everything that one person ate on one day
+        days = sorted({p["day"] for p in photos})
+        total = lambda v: np.array([sum(a for a, p in zip(v, photos) if p["day"] == d) for d in days])
+        r["day_kcal"] = {"days": len(days), "people": len({d.split()[0] for d in days}), **errors(total(pk), total(k))}
+    return r
+
+
+def errors(p, y) -> dict:
+    e = abs(p - y)
+    return {"mean": float(y.mean()), "mae": float(e.mean()), "mae_percent": float(e.mean() / y.mean() * 100), "median_error": float(np.median(e)),
+            "median_error_percent": float(np.median(e / np.maximum(y, 1)) * 100), "within_30_percent": float((e <= 0.3 * y).mean()),
+            "within_100": float((e <= 100).mean()), "bias": float((p - y).mean())}
 
 
 def score(args) -> None:
@@ -321,7 +341,7 @@ def score(args) -> None:
     foods, rules = load_foods(), Rules(data["labels"], Settings())
     groups = collections.defaultdict(list)
     for p in data["photos"]:
-        p["seen"] = Seen([tuple(b) for b in p["boxes"]], p["scores"], torch.from_numpy(p["foods"]).float(), torch.from_numpy(p["nothing"]), p["portion"].get(args.portion))
+        p["seen"] = Seen([tuple(b) for b in p["boxes"]], p["scores"], torch.from_numpy(p["foods"]).float(), torch.from_numpy(p["nothing"]), None)
         groups[p["group"], p["split"]].append(p)
     print({f"{g} {s}": len(v) for (g, s), v in sorted(groups.items())})
 
@@ -359,20 +379,43 @@ def score(args) -> None:
                         top, best = value, s
             print(name, "->", getattr(best, name), round(top, 4), flush=True)
 
-    # how far may the portion model move the usual serving? Chosen on phone photos, which is what people upload
-    error = lambda s, split: {g: {u: x[u]["mae_percent"] for u in ("grams", "kcal")} for g in ("phone", "rig") if groups.get((g, split)) for x in [run(s, g, split)]}
+    # Which weight model, and how far may it move the usual serving? Chosen on phone photos, which is what people upload
+    rules.settings = best
+    weighed = {(g, s): [(p, rules.decide(p["seen"])) for p in groups[g, s]] for g in ("diary", "phone", "rig") for s in ("val", "test") if groups.get((g, s))}
+
+    def error(settings: Settings, model: str, split: str) -> dict:
+        rules.settings, out = settings, {}
+        for (g, s), pairs in weighed.items():
+            if s == split:
+                for p, items in pairs:
+                    rules.weigh(items, p["portion"].get(model))
+                r = weights([p for p, _ in pairs], [items for _, items in pairs], foods)
+                out[g] = {u: r[u]["mae_percent"] for u in ("grams", "kcal")}
+        return out
+
+    phones = [g for g in ("diary", "phone") if (g, "val") in weighed]
+    models = [args.portion] if args.portion else sorted({m for p in data["photos"] for m in p["portion"]} - {"e8"})
     sizes = []
-    for portion in (0.0, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 1.0):
-        for scale in (1.0, 1.5, 2.0, 2.5, 3.0) if portion else (1.0,):
-            sizes.append({"portion": portion, "scale": scale, **error(replace(best, portion=portion, scale=scale), "val")})
-    if groups.get(("phone", "val")) and not args.keep:
-        r = min(sizes, key=lambda r: r["phone"]["grams"])
-        best = replace(best, portion=r["portion"], scale=r["scale"])
-        print("weight rule:", r, flush=True)
+    for model in models if phones else ():
+        for portion in (0.0, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0):
+            for scale in (0.8, 0.9, 1.0, 1.1, 1.25, 1.5, 2.0, 2.5, 3.0) if portion else (1.0,):
+                for drinks in (False, True):
+                    r = error(replace(best, portion=portion, scale=scale, drinks=drinks), model, "val")
+                    sizes.append({"model": model, "portion": portion, "scale": scale, "drinks": drinks, **r, "mean": sum(r[g]["grams"] for g in phones) / len(phones)})
+    rule, by_model = {"model": args.portion or "e8"}, {}
+    if sizes and not args.keep:
+        change = lambda r: replace(best, **{k: r[k] for k in ("portion", "scale", "drinks")})
+        firsts = {m: min((r for r in sizes if r["model"] == m), key=lambda r: r["mean"]) for m in models}
+        by_model = {m: {"rule": r, "test": error(change(r), m, "test")} for m, r in firsts.items()}
+        rule = min(firsts.values(), key=lambda r: r["mean"])
+        best = change(rule)
+        print("weight rule:", rule, flush=True)
+    for p in data["photos"]:
+        p["seen"].grams = p["portion"].get(rule["model"])
     rules_of_size = {"usual serving": replace(best, portion=0.0), "portion model": replace(best, portion=1.0, scale=1.0), "both": best}
 
-    report = {"settings": asdict(best), "validation_score": top, "search": history, "size_search": sizes,
-              "size_rules": {n: error(s, "test") for n, s in rules_of_size.items()}, "ms_per_photo": data["ms_per_photo"], "test": {}, "validation": {}}
+    report = {"settings": asdict(best), "portion_model": rule["model"], "validation_score": top, "search": history, "size_search": sizes, "size_models": by_model,
+              "size_rules": {n: error(s, rule["model"], "test") for n, s in rules_of_size.items()}, "ms_per_photo": data["ms_per_photo"], "test": {}, "validation": {}}
     for (g, s), photos in sorted(groups.items()):
         report["test" if s == "test" else "validation"][g] = run(best, g, s)
     json.dump(report, open(OUT / args.report, "w"), indent=1)
@@ -387,7 +430,7 @@ def score(args) -> None:
                 items = rules.decide(p["seen"])
                 main = max(items, key=lambda it: sum(area(b) for b in it.boxes), default=None)
                 names = [x[0] for x in main.guesses] if main else ["", "", ""]
-                w.writerow([g, p["key"], "|".join(x["label"] or "?" for x in p["items"]), names[0], round(main.guesses[0][1], 3) if main else "", *names[1:3],
+                w.writerow([g, p["key"], "|".join(x["label"] or x.get("name", "?") for x in p["items"]), names[0], round(main.guesses[0][1], 3) if main else "", *names[1:3],
                             "|".join(it.label for it in items), p["grams"], sum(it.grams for it in items), p["kcal"],
                             round(sum(foods[it.label].nutrition(it.grams)["kcal"] for it in items))])
 
@@ -423,7 +466,7 @@ def main() -> None:
     ap.add_argument("--limit", type=int, help="photos per group (robust: per dish), for a quick test")
     ap.add_argument("--seen", default="app_seen.pkl.gz")
     ap.add_argument("--report", default="app_metrics.json")
-    ap.add_argument("--portion", default="e8b", help="which weight model to use")
+    ap.add_argument("--portion", help="use this weight model (e8a to e8d), do not compare them")
     ap.add_argument("--keep", action="store_true", help="use the settings of the app, do not search")
     args = ap.parse_args()
     {"look": look, "score": score, "robust": robust}[args.step](args)
